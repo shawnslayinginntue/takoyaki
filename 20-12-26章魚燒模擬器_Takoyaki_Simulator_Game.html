@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="artifact-type" content="tool">
+<meta name="design-style" content="kiln">
+<title>章魚燒模擬器 — 職人鐵板火候與翻面試煉</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Geist+Mono:wght@400;500&family=Noto+Sans+TC:wght@400;500;700&family=Noto+Serif+TC:wght@500;600;700&family=Plus+Jakarta+Sans:wght@400;500;600&family=Shippori+Mincho:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+:root {
+  color-scheme: light;
+
+  /* Kiln core palette: unbleached linen and river clay */
+  --background: #f4f1ea;
+  --surface-container-low: #ebe6db;
+  --surface-container: #e3ddd0;
+  --surface-container-high: #d9d1c2;
+
+  /* Ink */
+  --on-surface: #1c1b18;
+  --on-surface-variant: #5e5a51;
+
+  /* Rules */
+  --outline: #1c1b18;
+  --outline-variant: #d2cbbd;
+
+  /* Accents */
+  --primary: #1c1b18;
+  --on-primary: #f4f1ea;
+  --primary-container: #ebe6db;
+  --on-primary-container: #1c1b18;
+  --secondary: #4a5d46;
+  --tertiary: #9e3b2b;
+  --error: #9e2a22;
+  --on-error: #f4f1ea;
+
+  /* Data & Culinary Canvas Tokens */
+  --data-1: #4a5d46;
+  --data-2: #9e3b2b;
+  --data-3: #1c1b18;
+  --data-4: #8a6f48;
+  --data-context: #c7bfb0;
+
+  /* Semantic tokens */
+  --positive: #3e5c3a;
+  --warning: #9a6518;
+  --focus: #1c1b18;
+
+  /* Cast-iron griddle & Takoyaki palette tokens */
+  --iron-plate: #2b2926;
+  --iron-plate-edge: #1c1b18;
+  --iron-cavity: #171614;
+  --iron-rim-highlight: #47433d;
+  --batter-raw: #f7eed6;
+  --batter-edge: #efe0b4;
+  --crust-pale: #e8be6b;
+  --crust-gold: #c97f26;
+  --crust-deep: #864415;
+  --crust-char: #231d19;
+  --octo-body: #c94c38;
+  --octo-sucker: #f4d8cc;
+  --boat-wood: #d7be92;
+  --boat-wood-dark: #b69868;
+  --sauce-gloss: #3b1f14;
+  --mayo-line: #f5ebd1;
+  --aonori-leaf: #42633b;
+  --bonito-flake: #cfa078;
+  --flame-low: #6c8db8;
+  --flame-med: #d17c2a;
+  --flame-high: #c94228;
+  --steam-color: #f4f1ea;
+
+  /* Fonts (Traditional Chinese first, paired with Kiln voices) */
+  --font-headline: 'Noto Serif TC', 'Shippori Mincho', serif;
+  --font-body: 'Noto Sans TC', 'Plus Jakarta Sans', sans-serif;
+  --font-label: 'Geist Mono', 'Noto Sans TC', monospace;
+
+  /* Shape */
+  --rounded: 0.125rem;
+  --rounded-lg: 0.125rem;
+  --rounded-full: 0.125rem;
+
+  /* Style effects */
+  --rule-sumi-left: 2px solid var(--outline);
+  --rule-sumi: 1px solid var(--outline);
+  --rule-linen: 1px solid var(--outline-variant);
+  --rule-cinnabar: 1px solid var(--tertiary);
+  --label-tracking: 0.12em;
+
+  /* Focused Tool Type Scale */
+  --display-size: clamp(1.75rem, 1.4rem + 1.2vw, 2.35rem);
+  --headline-size: clamp(1.25rem, 1.1rem + 0.5vw, 1.5rem);
+  --subhead-size: clamp(1.02rem, 0.96rem + 0.25vw, 1.16rem);
+  --body-size: clamp(0.9375rem, 0.9rem + 0.15vw, 1rem);
+  --label-size: 0.75rem;
+
+  /* Spacing scale (4pt base) */
+  --space-xs: 0.25rem;
+  --space-sm: 0.5rem;
+  --space-md: 1rem;
+  --space-lg: 1.5rem;
+  --space-xl: 2.5rem;
+  --space-2xl: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-micro: 120ms;
+  --dur-short: 220ms;
+  --dur-long: 420ms;
+}
+
+/* Base reset */
+*, *::before, *::after { box-sizing: border-box; }
+html, body {
+  overflow-x: clip;
+  margin: 0;
+  padding: 0;
+  background-color: var(--background);
+  color: var(--on-surface);
+  font-family: var(--font-body);
+  font-size: var(--body-size);
+  line-height: 1.6;
+  -webkit-font-smoothing: antialiased;
+}
+header { position: static !important; }
+button, input, select, textarea { font-family: inherit; }
+
+:focus-visible {
+  outline: 2px solid var(--focus);
+  outline-offset: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
+}
+
+.page-grid {
+  display: grid;
+  gap: var(--space-lg);
+  padding: var(--space-lg);
+  max-width: 1180px;
+  margin: 0 auto;
+  overflow: hidden;
+}
+.page-grid * { min-width: 0; }
+
+/* Title Header (Kiln) */
+.studio-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  gap: var(--space-lg);
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-linen);
+}
+
+.header-main {
+  flex: 1;
+}
+
+.kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--secondary);
+  letter-spacing: 0.06em;
+  margin: 0 0 var(--space-xs) 0;
+}
+
+.display-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--display-size);
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+  color: var(--on-surface);
+  margin: 0;
+}
+
+.subhead-moss {
+  font-family: var(--font-headline);
+  font-weight: 500;
+  font-size: var(--subhead-size);
+  color: var(--secondary);
+  margin: var(--space-xs) 0 0 0;
+  line-height: 1.4;
+}
+
+.seal-stamp {
+  border: var(--rule-cinnabar);
+  color: var(--tertiary);
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 0.78rem;
+  letter-spacing: 0.14em;
+  padding: var(--space-sm) var(--space-xs);
+  writing-mode: vertical-rl;
+  flex-shrink: 0;
+  user-select: none;
+}
+
+/* Stepper & Live Telemetry Strip */
+.stepper-bar {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-md);
+  align-items: center;
+  padding-bottom: var(--space-md);
+  border-bottom: var(--rule-linen);
+}
+
+.steps-track {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+.step-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: var(--space-xs);
+  padding: var(--space-xs) var(--space-sm);
+  border-radius: var(--rounded);
+  border: var(--rule-linen);
+  background: var(--surface-container-low);
+  color: var(--on-surface-variant);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  transition: background-color var(--dur-short) var(--ease-out),
+              color var(--dur-short) var(--ease-out),
+              border-color var(--dur-short) var(--ease-out);
+}
+
+.step-chip .step-num {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  font-weight: 500;
+}
+
+.step-chip.is-active {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.step-chip.is-done {
+  background: var(--surface-container);
+  color: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.telemetry-strip {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  flex-wrap: wrap;
+}
+
+.telemetry-item {
+  display: flex;
+  align-items: baseline;
+  gap: var(--space-xs);
+}
+
+.telemetry-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--on-surface-variant);
+}
+
+.telemetry-val {
+  font-family: var(--font-label);
+  font-size: 1rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.telemetry-val.is-hot {
+  color: var(--tertiary);
+}
+
+/* Main Simulator Grid */
+.sim-workspace {
+  display: grid;
+  grid-template-columns: minmax(0, 1.32fr) minmax(0, 0.92fr);
+  gap: var(--space-lg);
+  align-items: start;
+}
+
+/* Left Stage: Canvas & Bottom Toolbar */
+.stage-panel {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.stage-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-sm);
+  background: var(--surface-container-low);
+  border-left: var(--rule-sumi-left);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+  min-height: 48px;
+}
+
+.stage-banner-text {
+  font-size: 0.9375rem;
+  font-weight: 500;
+  color: var(--on-surface);
+  margin: 0;
+}
+
+.stage-banner-badge {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  white-space: nowrap;
+  padding: 2px var(--space-xs);
+  border: var(--rule-linen);
+  background: var(--background);
+}
+
+.canvas-wrap {
+  position: relative;
+  width: 100%;
+  background: var(--surface-container-low);
+  border: var(--rule-sumi);
+  border-radius: var(--rounded);
+  overflow: hidden;
+  min-height: 360px;
+  aspect-ratio: 4 / 3;
+  touch-action: none;
+  user-select: none;
+}
+
+#takoyaki-canvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: pointer;
+}
+
+.stage-toolbar {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: var(--space-sm);
+}
+
+.tool-group {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  align-items: center;
+}
+
+/* Kiln Buttons */
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: var(--space-xs);
+  min-height: 44px;
+  padding: var(--space-sm) var(--space-md);
+  border-radius: var(--rounded);
+  border: var(--rule-sumi);
+  background: var(--surface-container-low);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out),
+              transform var(--dur-micro) var(--ease-out);
+}
+
+.btn:hover:not(:disabled) {
+  background: var(--surface-container-high);
+}
+
+.btn:active:not(:disabled) {
+  transform: translateY(1px);
+}
+
+.btn:disabled {
+  opacity: 0.42;
+  cursor: not-allowed;
+}
+
+.btn-primary {
+  background: var(--primary);
+  color: var(--on-primary);
+  border-color: var(--primary);
+}
+
+.btn-primary:hover:not(:disabled) {
+  background: var(--secondary);
+  border-color: var(--secondary);
+}
+
+.btn-cinnabar {
+  background: var(--tertiary);
+  color: var(--on-error);
+  border-color: var(--tertiary);
+}
+
+.btn-cinnabar:hover:not(:disabled) {
+  background: var(--error);
+  border-color: var(--error);
+}
+
+.btn-toggle.is-on {
+  background: var(--secondary);
+  color: var(--on-primary);
+  border-color: var(--secondary);
+}
+
+/* Right Console Panel (Washi Card) */
+.console-col {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.washi-card {
+  background: var(--surface-container-low);
+  border-left: var(--rule-sumi-left);
+  border-radius: var(--rounded);
+  padding: var(--space-md) var(--space-lg);
+}
+
+.washi-card-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: var(--space-sm);
+  margin-bottom: var(--space-sm);
+}
+
+.card-kicker {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  font-weight: 500;
+  margin: 0;
+}
+
+.card-title {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  color: var(--on-surface);
+  margin: 0 0 var(--space-xs) 0;
+  line-height: 1.25;
+}
+
+.card-desc {
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+  margin: 0;
+  line-height: 1.55;
+}
+
+/* Active Tool Display */
+.tool-active-box {
+  display: flex;
+  align-items: center;
+  gap: var(--space-md);
+  margin-top: var(--space-md);
+  padding: var(--space-sm) var(--space-md);
+  background: var(--background);
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+}
+
+.tool-icon-box {
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-container);
+  border: var(--rule-sumi);
+  border-radius: var(--rounded);
+  color: var(--on-surface);
+  flex-shrink: 0;
+}
+
+/* Heat Controls */
+.heat-grid {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.heat-btn {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-xs);
+  border-radius: var(--rounded);
+  border: var(--rule-sumi);
+  background: var(--background);
+  color: var(--on-surface);
+  font-size: 0.875rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              color var(--dur-micro) var(--ease-out);
+}
+
+.heat-btn:hover {
+  background: var(--surface-container-high);
+}
+
+.heat-btn.is-selected {
+  background: var(--primary);
+  color: var(--on-primary);
+}
+
+.heat-btn.is-selected[data-heat="3"] {
+  background: var(--tertiary);
+  border-color: var(--tertiary);
+  color: var(--on-error);
+}
+
+.heat-sub {
+  font-family: var(--font-label);
+  font-size: 0.68rem;
+  opacity: 0.85;
+}
+
+.temp-meter-wrap {
+  margin-top: var(--space-md);
+}
+
+.temp-meter-head {
+  display: flex;
+  justify-content: space-between;
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  margin-bottom: var(--space-xs);
+}
+
+.meter-track {
+  width: 100%;
+  height: 8px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded);
+  overflow: hidden;
+  position: relative;
+}
+
+.meter-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--secondary);
+  transition: width var(--dur-short) var(--ease-out),
+              background-color var(--dur-short) var(--ease-out);
+}
+
+.meter-fill.is-warm { background: var(--warning); }
+.meter-fill.is-hot { background: var(--tertiary); }
+
+/* 6-Hole Quick Keypad */
+.hole-keypad {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-sm);
+  margin-top: var(--space-sm);
+}
+
+.hole-key-btn {
+  min-height: 44px;
+  padding: var(--space-xs) var(--space-sm);
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+  background: var(--background);
+  color: var(--on-surface);
+  font-size: 0.8125rem;
+  font-weight: 500;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  transition: background-color var(--dur-micro) var(--ease-out),
+              border-color var(--dur-micro) var(--ease-out);
+}
+
+.hole-key-btn:hover:not(:disabled) {
+  background: var(--surface-container);
+  border-color: var(--outline);
+}
+
+.hole-key-btn.is-selected {
+  border-color: var(--tertiary);
+  background: var(--surface-container);
+}
+
+.hole-key-num {
+  font-family: var(--font-label);
+  font-size: 0.72rem;
+  color: var(--on-surface-variant);
+}
+
+.hole-key-state {
+  font-size: 0.78rem;
+  color: var(--secondary);
+}
+
+.hole-key-state.is-burnt { color: var(--error); }
+.hole-key-state.is-gold { color: var(--warning); font-weight: 700; }
+
+/* Serve Action Card */
+.serve-box {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.serve-btn-full {
+  width: 100%;
+  min-height: 50px;
+  font-size: 1rem;
+  font-weight: 600;
+}
+
+/* Result Panel */
+.result-panel {
+  display: none;
+  flex-direction: column;
+  gap: var(--space-md);
+}
+
+.result-panel.is-visible {
+  display: flex;
+}
+
+.cooking-panel.is-hidden {
+  display: none;
+}
+
+.score-hero {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: var(--space-md);
+  padding-bottom: var(--space-sm);
+  border-bottom: var(--rule-linen);
+}
+
+.score-number {
+  font-family: var(--font-headline);
+  font-weight: 700;
+  font-size: clamp(2.2rem, 1.8rem + 1.5vw, 3rem);
+  line-height: 1;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.score-unit {
+  font-family: var(--font-label);
+  font-size: 0.875rem;
+  color: var(--on-surface-variant);
+  margin-left: var(--space-xs);
+}
+
+.dish-badge {
+  display: inline-block;
+  padding: 2px var(--space-sm);
+  border: var(--rule-cinnabar);
+  color: var(--tertiary);
+  font-size: 0.8125rem;
+  font-weight: 600;
+  border-radius: var(--rounded);
+}
+
+.breakdown-list {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+.breakdown-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: var(--space-xs) var(--space-sm);
+  align-items: center;
+}
+
+.breakdown-name {
+  font-size: 0.84rem;
+  color: var(--on-surface);
+}
+
+.breakdown-val {
+  font-family: var(--font-label);
+  font-size: 0.8125rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--secondary);
+}
+
+.breakdown-bar {
+  grid-column: 1 / -1;
+  height: 6px;
+  background: var(--surface-container-high);
+  border-radius: var(--rounded);
+  overflow: hidden;
+}
+
+.breakdown-fill {
+  height: 100%;
+  background: var(--secondary);
+  transition: width var(--dur-long) var(--ease-out);
+}
+
+.breakdown-fill.is-warn { background: var(--warning); }
+.breakdown-fill.is-bad { background: var(--tertiary); }
+
+.ball-inspector {
+  background: var(--background);
+  border: var(--rule-linen);
+  border-radius: var(--rounded);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.inspector-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-xs);
+}
+
+/* Lower Reference & Persistence Section */
+.monograph-section {
+  padding-top: var(--space-lg);
+  border-top: var(--rule-linen);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(0, 1.1fr);
+  gap: var(--space-xl);
+  align-items: start;
+}
+
+.section-heading {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: var(--headline-size);
+  margin: 0 0 var(--space-sm) 0;
+  color: var(--on-surface);
+}
+
+.tips-list {
+  margin: 0;
+  padding-left: 1.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+  color: var(--on-surface);
+  max-width: 62ch;
+}
+
+.tips-list li {
+  line-height: 1.6;
+}
+
+.shortcut-row {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.kbd-tag {
+  font-family: var(--font-label);
+  font-size: 0.78rem;
+  padding: 2px var(--space-sm);
+  background: var(--surface-container-low);
+  border: var(--rule-linen);
+  color: var(--secondary);
+  border-radius: var(--rounded);
+}
+
+/* Stats & History Table (Kiln hairline table) */
+.stats-strip {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: var(--space-md);
+  margin-bottom: var(--space-md);
+}
+
+.stat-tile {
+  background: var(--surface-container-low);
+  border-left: var(--rule-sumi-left);
+  padding: var(--space-sm) var(--space-md);
+}
+
+.stat-tile-label {
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  color: var(--secondary);
+  display: block;
+}
+
+.stat-tile-val {
+  font-family: var(--font-headline);
+  font-weight: 600;
+  font-size: 1.35rem;
+  font-variant-numeric: tabular-nums;
+  color: var(--on-surface);
+}
+
+.history-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 0.875rem;
+}
+
+.history-table th {
+  text-align: left;
+  font-family: var(--font-label);
+  font-size: var(--label-size);
+  font-weight: 500;
+  color: var(--on-surface-variant);
+  padding: var(--space-xs) var(--space-sm);
+  border-top: var(--rule-sumi);
+  border-bottom: var(--rule-sumi);
+}
+
+.history-table td {
+  padding: var(--space-sm);
+  border-bottom: var(--rule-linen);
+  font-variant-numeric: tabular-nums;
+}
+
+.empty-state {
+  background: var(--surface-container-low);
+  border: var(--rule-linen);
+  padding: var(--space-md);
+  color: var(--on-surface-variant);
+  font-size: 0.9rem;
+}
+
+.history-actions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: var(--space-sm);
+  gap: var(--space-sm);
+}
+
+.credit-footer {
+  padding-top: var(--space-md);
+  border-top: var(--rule-linen);
+  font-size: 0.8125rem;
+  color: var(--on-surface-variant);
+  display: flex;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: var(--space-sm);
+}
+
+/* Responsive Breakpoints */
+@media (max-width: 920px) {
+  .sim-workspace {
+    grid-template-columns: 1fr;
+  }
+  .monograph-section {
+    grid-template-columns: 1fr;
+    gap: var(--space-lg);
+  }
+}
+
+@media (max-width: 640px) {
+  .page-grid {
+    padding: var(--space-md);
+    gap: var(--space-md);
+  }
+  .stepper-bar {
+    grid-template-columns: 1fr;
+  }
+  .seal-stamp {
+    display: none;
+  }
+  .canvas-wrap {
+    min-height: 270px;
+  }
+  .stats-strip {
+    grid-template-columns: 1fr;
+    gap: var(--space-sm);
+  }
+}
+</style>
+</head>
+<body>
+<div class="page-grid">
+
+  <!-- Masthead -->
+  <header class="studio-header">
+    <div class="header-main">
+      <p class="kicker">KILN CULINARY LAB · 屋台鐵板模擬</p>
+      <h1 class="display-title">章魚燒模擬器</h1>
+      <p class="subhead-moss">從高湯麵糊、章魚下鍋到竹籤翻滾——掌握鐵板餘溫與金黃脆殼的職人試煉</p>
+    </div>
+    <div class="seal-stamp" aria-hidden="true">職人試作</div>
+  </header>
+
+  <!-- Stepper & Live Telemetry -->
+  <section class="stepper-bar" aria-label="料理進度與即時儀表">
+    <div class="steps-track" id="steps-track">
+      <span class="step-chip is-active" data-step="1"><span class="step-num">01</span>倒底層麵糊</span>
+      <span class="step-chip" data-step="2"><span class="step-num">02</span>放入章魚</span>
+      <span class="step-chip" data-step="3"><span class="step-num">03</span>倒二層麵糊</span>
+      <span class="step-chip" data-step="4"><span class="step-num">04</span>翻面滾圓</span>
+      <span class="step-chip" data-step="5"><span class="step-num">05</span>起鍋結算</span>
+    </div>
+    <div class="telemetry-strip">
+      <div class="telemetry-item">
+        <span class="telemetry-label">經過時間</span>
+        <span class="telemetry-val" id="hud-time">00.0s</span>
+      </div>
+      <div class="telemetry-item">
+        <span class="telemetry-label">鐵板溫度</span>
+        <span class="telemetry-val" id="hud-temp">175°C</span>
+      </div>
+    </div>
+  </section>
+
+  <!-- Main Workspace -->
+  <main class="sim-workspace">
+    <!-- Left: Interactive Griddle / Boat Plate Canvas -->
+    <section class="stage-panel" aria-label="章魚燒鐵板操作區">
+      <div class="stage-banner">
+        <p class="stage-banner-text" id="banner-msg">點擊烤盤上的每個圓孔，倒入第一層高湯麵糊（六孔皆須倒入）。</p>
+        <span class="stage-banner-badge" id="banner-progress">0 / 6</span>
+      </div>
+
+      <div class="canvas-wrap">
+        <canvas id="takoyaki-canvas" aria-label="六孔章魚燒烤盤互動畫布"></canvas>
+      </div>
+
+      <div class="stage-toolbar">
+        <div class="tool-group">
+          <button type="button" class="btn btn-toggle" id="btn-guide-toggle" onclick="toggleGuideRing()">輔助熟度環：關</button>
+          <button type="button" class="btn btn-toggle is-on" id="btn-sound-toggle" onclick="toggleSound()">料理音效：開</button>
+        </div>
+        <div class="tool-group">
+          <button type="button" class="btn" id="btn-next-step" onclick="advanceManualStep()" style="display:none;">提前進入下一步</button>
+          <button type="button" class="btn" id="btn-reset-game" onclick="resetGame()">重新開始</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- Right: Console & Result Panel -->
+    <aside class="console-col" aria-label="火候控制與結算面板">
+
+      <!-- Cooking Console (Visible during Steps 1-4) -->
+      <div id="cooking-panel" class="cooking-panel">
+        <div class="washi-card">
+          <div class="washi-card-header">
+            <span class="card-kicker" id="console-step-kicker">STEP 01 · POUR BATTER</span>
+            <span class="card-kicker" id="console-tool-name">目前工具：高湯麵糊壺</span>
+          </div>
+          <h2 class="card-title" id="console-step-title">倒入第一層麵糊</h2>
+          <p class="card-desc" id="console-step-desc">將細緻的高湯麵糊注入預熱的六孔鐵盤底層，建立酥脆外殼的基底。點擊或按住烤孔即可注入。</p>
+
+          <div class="tool-active-box">
+            <div class="tool-icon-box" id="tool-icon-box" aria-hidden="true">
+              <!-- Inline SVG injected cleanly -->
+              <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11l-1.5 9h-8z"/><path d="M16 11h3a2 2 0 0 1 0 4h-3.4"/><path d="M6 10L3 6h5"/></svg>
+            </div>
+            <div>
+              <strong id="tool-hint-title" style="display:block;font-size:0.9rem;">操作方式</strong>
+              <span id="tool-hint-body" style="font-size:0.84rem;color:var(--on-surface-variant);">點擊烤盤圓孔（或下方 1–6 鍵）注入半滿麵糊</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="washi-card" style="margin-top: var(--space-md);">
+          <div class="washi-card-header">
+            <span class="card-kicker">BURNER DIAL · 火力控制</span>
+            <span class="card-kicker" id="heat-status-label">目前：中火</span>
+          </div>
+          <div class="heat-grid" role="group" aria-label="火力大小選擇">
+            <button type="button" class="heat-btn" data-heat="0" onclick="setHeat(0)">關火<span class="heat-sub">保溫</span></button>
+            <button type="button" class="heat-btn" data-heat="1" onclick="setHeat(1)">弱火<span class="heat-sub">160°C</span></button>
+            <button type="button" class="heat-btn is-selected" data-heat="2" onclick="setHeat(2)">中火<span class="heat-sub">205°C</span></button>
+            <button type="button" class="heat-btn" data-heat="3" onclick="setHeat(3)">強火<span class="heat-sub">245°C</span></button>
+          </div>
+          <div class="temp-meter-wrap">
+            <div class="temp-meter-head">
+              <span>鐵板蓄熱溫度（具真實降溫慣性）</span>
+              <span id="temp-meter-text">175°C / 245°C</span>
+            </div>
+            <div class="meter-track">
+              <div class="meter-fill is-warm" id="temp-meter-fill"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="washi-card" style="margin-top: var(--space-md);">
+          <div class="washi-card-header">
+            <span class="card-kicker">HOLES 1–6 · 單孔狀態與快捷鍵</span>
+            <span class="card-kicker" id="keypad-action-label">點擊操作</span>
+          </div>
+          <div class="hole-keypad" id="hole-keypad">
+            <button type="button" class="hole-key-btn" data-hole="0" onclick="triggerHoleButton(0)"><span class="hole-key-num">#1</span><span class="hole-key-state" id="hole-state-0">空孔</span></button>
+            <button type="button" class="hole-key-btn" data-hole="1" onclick="triggerHoleButton(1)"><span class="hole-key-num">#2</span><span class="hole-key-state" id="hole-state-1">空孔</span></button>
+            <button type="button" class="hole-key-btn" data-hole="2" onclick="triggerHoleButton(2)"><span class="hole-key-num">#3</span><span class="hole-key-state" id="hole-state-2">空孔</span></button>
+            <button type="button" class="hole-key-btn" data-hole="3" onclick="triggerHoleButton(3)"><span class="hole-key-num">#4</span><span class="hole-key-state" id="hole-state-3">空孔</span></button>
+            <button type="button" class="hole-key-btn" data-hole="4" onclick="triggerHoleButton(4)"><span class="hole-key-num">#5</span><span class="hole-key-state" id="hole-state-4">空孔</span></button>
+            <button type="button" class="hole-key-btn" data-hole="5" onclick="triggerHoleButton(5)"><span class="hole-key-num">#6</span><span class="hole-key-state" id="hole-state-5">空孔</span></button>
+          </div>
+        </div>
+
+        <div class="washi-card serve-box" style="margin-top: var(--space-md);">
+          <button type="button" class="btn btn-cinnabar serve-btn-full" id="btn-serve" onclick="serveTakoyaki()" disabled>
+            完成起鍋裝盤（Enter）
+          </button>
+          <span class="card-desc" id="serve-hint">完成步驟 1–3 並翻滾章魚燒後即可起鍋結算。</span>
+        </div>
+      </div>
+
+      <!-- Result Panel (Visible after Step 5) -->
+      <div id="result-panel" class="result-panel" aria-live="polite">
+        <div class="washi-card">
+          <div class="washi-card-header">
+            <span class="card-kicker">RESULT · 職人評鑑報告</span>
+            <span class="dish-badge" id="res-rank-badge">職人試作</span>
+          </div>
+
+          <div class="score-hero">
+            <div>
+              <span class="score-number" id="res-score">0.0</span><span class="score-unit">分 / 100</span>
+            </div>
+            <span class="card-kicker" id="res-time-used">耗時 00.0s</span>
+          </div>
+
+          <h2 class="card-title" id="res-title" style="margin-top: var(--space-sm);">—</h2>
+          <p class="card-desc" id="res-verdict">—</p>
+          <p class="card-desc" id="res-cause" style="margin-top: var(--space-xs); color: var(--tertiary); font-weight: 500;">—</p>
+        </div>
+
+        <div class="washi-card">
+          <div class="washi-card-header">
+            <span class="card-kicker">BREAKDOWN · 五維評分拆解</span>
+          </div>
+          <div class="breakdown-list" id="res-breakdown"></div>
+        </div>
+
+        <div class="washi-card">
+          <div class="washi-card-header">
+            <span class="card-kicker">INSPECT · 點擊舟皿上的章魚燒查看單顆剖面</span>
+          </div>
+          <div class="ball-inspector" id="ball-inspector">
+            <div class="inspector-head">
+              <strong id="insp-name">第 1 顆章魚燒</strong>
+              <span class="card-kicker" id="insp-score">—</span>
+            </div>
+            <p class="card-desc" id="insp-detail">點擊左側舟皿上的任一顆章魚燒，即可檢視該顆的外皮火候、內餡熟度與圓潤度。</p>
+          </div>
+        </div>
+
+        <button type="button" class="btn btn-primary serve-btn-full" onclick="resetGame()">再烤一盤章魚燒（Enter）</button>
+      </div>
+
+    </aside>
+  </main>
+
+  <!-- Monograph Notes & History -->
+  <section class="monograph-section" aria-label="職人訣竅與歷代戰績">
+    <div>
+      <p class="kicker">TIPS &amp; CONTROLS</p>
+      <h2 class="section-heading">美味滿分的料理秘訣</h2>
+      <ol class="tips-list">
+        <li><strong>看準麵糊定型再翻面：</strong>剛倒完第二層麵糊時，外皮尚未結膜；若太急著翻動容易破皮。等待 3–5 秒、邊緣微微冒泡定型後，用竹籤輕巧半翻（90°），讓上層生麵糊流下塑成飽滿圓球。</li>
+        <li><strong>鐵板降溫很慢，記得提早轉弱火：</strong>鑄鐵烤盤蓄熱極強，若等到開始冒煙才關火往往已經焦黑。當六顆都完成第一次翻面後，建議立即切到「弱火」或「關火」靠餘溫慢煎金黃。</li>
+        <li><strong>手腕滑動或單擊皆可翻滾：</strong>在畫布上按住並朝任意方向「劃過」章魚燒，即可朝該方向翻滾上色；單擊該顆則會做 90° 順時針滾動，確保六面受熱均勻、外酥內嫩。</li>
+        <li><strong>節奏掌控：</strong>過度拉長烘烤時間會讓高湯水分蒸發、內餡乾硬；在黃金 25–42 秒內均勻上色並起鍋，最容易奪得 95 分以上！</li>
+      </ol>
+      <div class="shortcut-row" aria-label="鍵盤快捷鍵">
+        <span class="kbd-tag">1–6 鍵：操作第 1–6 孔</span>
+        <span class="kbd-tag">↑ / ↓ 鍵：調整火力</span>
+        <span class="kbd-tag">Enter：起鍋 / 再烤一盤</span>
+      </div>
+    </div>
+
+    <div>
+      <p class="kicker">ARCHIVE · 持久化紀錄</p>
+      <h2 class="section-heading">試作戰績與稱號紀錄</h2>
+      <div class="stats-strip">
+        <div class="stat-tile">
+          <span class="stat-tile-label">最高紀錄</span>
+          <span class="stat-tile-val" id="stat-best">—</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-label">累計出餐</span>
+          <span class="stat-tile-val" id="stat-count">0 盤</span>
+        </div>
+        <div class="stat-tile">
+          <span class="stat-tile-label">已獲稱號</span>
+          <span class="stat-tile-val" id="stat-titles">0 / 10</span>
+        </div>
+      </div>
+
+      <div id="history-container">
+        <div class="empty-state" id="history-empty">
+          尚未有出餐紀錄。完成第一盤章魚燒並按下「完成起鍋」後，這裡會自動保存你的分數、成品稱號與歷次評語。
+        </div>
+        <table class="history-table" id="history-table" style="display:none;">
+          <thead>
+            <tr>
+              <th>盤次</th>
+              <th>成品稱號</th>
+              <th>分數</th>
+              <th>耗時</th>
+            </tr>
+          </thead>
+          <tbody id="history-tbody"></tbody>
+        </table>
+      </div>
+
+      <div class="history-actions">
+        <span style="font-size:0.8rem;color:var(--on-surface-variant);" id="unlocked-titles-list"></span>
+        <button type="button" class="btn" id="btn-clear-history" onclick="clearHistory(this)" style="display:none;">清除紀錄</button>
+      </div>
+    </div>
+  </section>
+
+  <footer class="credit-footer">
+    <span>章魚燒模擬器 · 致敬《オムライスシミュレーター》（よりみちゲーム）之即時物理火候與職人採點玩法</span>
+    <span>單一獨立網頁架構 · 繁體中文（台灣）</span>
+  </footer>
+
+</div>
+
+<api-shim></api-shim>
+<script>
+/* ============================================================================
+   Takoyaki Simulator — Self-Contained Cooking Physics & Scoring Engine
+   ============================================================================ */
+
+(function () {
+  'use strict';
+})();
+
+// --- Color Palette pulled from CSS :root tokens ---
+const COLORS = {};
+function loadThemeTokens() {
+  const cs = getComputedStyle(document.documentElement);
+  const keys = [
+    'background', 'surface-container-low', 'surface-container', 'surface-container-high',
+    'on-surface', 'on-surface-variant', 'outline', 'outline-variant',
+    'primary', 'secondary', 'tertiary', 'error', 'warning', 'positive',
+    'iron-plate', 'iron-plate-edge', 'iron-cavity', 'iron-rim-highlight',
+    'batter-raw', 'batter-edge', 'crust-pale', 'crust-gold', 'crust-deep', 'crust-char',
+    'octo-body', 'octo-sucker', 'boat-wood', 'boat-wood-dark',
+    'sauce-gloss', 'mayo-line', 'aonori-leaf', 'bonito-flake',
+    'flame-low', 'flame-med', 'flame-high', 'steam-color'
+  ];
+  for (let i = 0; i < keys.length; i++) {
+    const k = keys[i];
+    COLORS[k] = cs.getPropertyValue('--' + k).trim();
+  }
+}
+
+// --- 14 Fibonacci Sphere Sample Directions for 3D Crust Tracking ---
+const SPHERE_DIRS = (function buildSphereDirs() {
+  const pts = [];
+  const n = 14;
+  const goldenAngle = Math.PI * (3 - Math.sqrt(5));
+  for (let i = 0; i < n; i++) {
+    const y = 1 - (i / (n - 1)) * 2;
+    const radius = Math.sqrt(Math.max(0, 1 - y * y));
+    const theta = goldenAngle * i;
+    pts.push({
+      x: Math.cos(theta) * radius,
+      y: y,
+      z: Math.sin(theta) * radius
+    });
+  }
+  return pts;
+})();
+
+// --- Game State ---
+const MAX_COOK_TIME = 95.0; // Safety cutoff if left burning too long
+const HEAT_TARGETS = [45, 160, 205, 248];
+const HEAT_NAMES = ['關火（餘溫）', '弱火', '中火', '強火'];
+
+let game = null;
+let animFrameId = 0;
+let lastFrameTs = 0;
+let pointerState = {
+  down: false,
+  x: 0,
+  y: 0,
+  startX: 0,
+  startY: 0,
+  lastX: 0,
+  lastY: 0,
+  activeHole: -1,
+  dragDist: 0,
+  flippedInDrag: false
+};
+let hoverHole = -1;
+let showGuideRing = false;
+let soundEnabled = true;
+
+// Persistence state (synced via window.notebookAppApi)
+let archiveState = {
+  bestScore: null,
+  totalCooked: 0,
+  unlockedTitles: [],
+  history: []
+};
+
+// --- Procedural Web Audio Engine ---
+let audioCtx = null;
+let sizzleGain = null;
+let sizzleFilter = null;
+
+function ensureAudio() {
+  if (!soundEnabled) return null;
+  if (!audioCtx) {
+    const Ctx = window.AudioContext || window.webkitAudioContext;
+    if (!Ctx) return null;
+    audioCtx = new Ctx();
+    // Create continuous filtered noise for sizzling griddle
+    const bufferSize = audioCtx.sampleRate * 2;
+    const noiseBuffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
+    const output = noiseBuffer.getChannelData(0);
+    for (let i = 0; i < bufferSize; i++) {
+      output[i] = (Math.random() * 2 - 1) * 0.45;
+    }
+    const whiteNoise = audioCtx.createBufferSource();
+    whiteNoise.buffer = noiseBuffer;
+    whiteNoise.loop = true;
+
+    sizzleFilter = audioCtx.createBiquadFilter();
+    sizzleFilter.type = 'bandpass';
+    sizzleFilter.frequency.value = 3400;
+    sizzleFilter.Q.value = 0.8;
+
+    sizzleGain = audioCtx.createGain();
+    sizzleGain.gain.value = 0.0;
+
+    whiteNoise.connect(sizzleFilter);
+    sizzleFilter.connect(sizzleGain);
+    sizzleGain.connect(audioCtx.destination);
+    whiteNoise.start(0);
+  }
+  if (audioCtx.state === 'suspended') {
+    audioCtx.resume().catch(function () {});
+  }
+  return audioCtx;
+}
+
+function updateSizzleAudio() {
+  if (!audioCtx || !sizzleGain || !game) return;
+  if (!soundEnabled || game.phase !== 'playing') {
+    sizzleGain.gain.setTargetAtTime(0, audioCtx.currentTime, 0.08);
+    return;
+  }
+  let activeBatterCount = 0;
+  for (let i = 0; i < 6; i++) {
+    if (game.holes[i].batter1 > 0.1) activeBatterCount++;
+  }
+  const heatFactor = Math.max(0, (game.panTemp - 105) / 145);
+  const targetGain = activeBatterCount > 0
+    ? Math.min(0.055, 0.008 + activeBatterCount * 0.006 * heatFactor)
+    : 0;
+  sizzleGain.gain.setTargetAtTime(targetGain, audioCtx.currentTime, 0.12);
+}
+
+function playTone(type) {
+  if (!soundEnabled) return;
+  const ctx = ensureAudio();
+  if (!ctx) return;
+  const now = ctx.currentTime;
+  const osc = ctx.createOscillator();
+  const gain = ctx.createGain();
+  osc.connect(gain);
+  gain.connect(ctx.destination);
+
+  if (type === 'pour') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(280, now);
+    osc.frequency.exponentialRampToValueAtTime(420, now + 0.11);
+    gain.gain.setValueAtTime(0.07, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.13);
+    osc.start(now);
+    osc.stop(now + 0.14);
+  } else if (type === 'octo') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(210, now);
+    osc.frequency.exponentialRampToValueAtTime(120, now + 0.09);
+    gain.gain.setValueAtTime(0.11, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.11);
+    osc.start(now);
+    osc.stop(now + 0.12);
+  } else if (type === 'flip') {
+    osc.type = 'sine';
+    osc.frequency.setValueAtTime(520, now);
+    osc.frequency.exponentialRampToValueAtTime(340, now + 0.07);
+    gain.gain.setValueAtTime(0.06, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.08);
+    osc.start(now);
+    osc.stop(now + 0.09);
+  } else if (type === 'serve') {
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(523.25, now);
+    osc.frequency.setValueAtTime(659.25, now + 0.08);
+    osc.frequency.setValueAtTime(783.99, now + 0.16);
+    gain.gain.setValueAtTime(0.09, now);
+    gain.gain.exponentialRampToValueAtTime(0.001, now + 0.36);
+    osc.start(now);
+    osc.stop(now + 0.38);
+  }
+}
+
+// --- 3x3 Rotation Matrix Helpers (Horizontal axis (ax, 0, az) in pan plane) ---
+function createIdentityMat() {
+  return [1, 0, 0, 0, 1, 0, 0, 0, 1];
+}
+
+function rotateMatAxis(m, ax, az, angle) {
+  const c = Math.cos(angle);
+  const s = Math.sin(angle);
+  const t = 1 - c;
+  const len = Math.hypot(ax, az) || 1;
+  const ux = ax / len;
+  const uz = az / len;
+  const r = [
+    t * ux * ux + c, -s * uz, t * ux * uz,
+    s * uz,          c,       -s * ux,
+    t * ux * uz,     s * ux,  t * uz * uz + c
+  ];
+  const out = new Array(9);
+  for (let row = 0; row < 3; row++) {
+    for (let col = 0; col < 3; col++) {
+      out[row * 3 + col] =
+        r[row * 3 + 0] * m[0 * 3 + col] +
+        r[row * 3 + 1] * m[1 * 3 + col] +
+        r[row * 3 + 2] * m[2 * 3 + col];
+    }
+  }
+  return out;
+}
+
+function transformPoint(m, p) {
+  return {
+    x: m[0] * p.x + m[1] * p.y + m[2] * p.z,
+    y: m[3] * p.x + m[4] * p.y + m[5] * p.z,
+    z: m[6] * p.x + m[7] * p.y + m[8] * p.z
+  };
+}
+
+// --- Create Fresh Game State ---
+function createInitialHole(index) {
+  return {
+    index: index,
+    batter1: 0,
+    octopus: false,
+    octoDropAnim: 0,
+    batter2: 0,
+    collar: 0,        // Overflow skirt waiting to be tucked
+    tucked: false,
+    roundness: 0.2,   // 0.2 flat -> 1.0 plump sphere
+    coreCook: 0,      // Internal dashi batter doneness
+    patches: new Array(SPHERE_DIRS.length).fill(0),
+    rotMat: createIdentityMat(),
+    animRotRemaining: 0,
+    animAxisX: 0,
+    animAxisY: 1,
+    flipCount: 0,
+    tearPenalty: 0,
+    pourTime1: null,
+    pourTime2: null,
+    firstFlipCook: null,
+    bounceAnim: 0
+  };
+}
+
+function resetGame() {
+  game = {
+    phase: 'playing', // 'playing' | 'result'
+    step: 1,          // 1: batter1, 2: octo, 3: batter2, 4: flip & roll, 5: result
+    heatLevel: 2,     // 0: off, 1: low, 2: med, 3: high
+    panTemp: 175,
+    elapsed: 0,
+    cookStartTime: null,
+    holes: [0, 1, 2, 3, 4, 5].map(createInitialHole),
+    particles: [],
+    selectedResultHole: 0,
+    result: null,
+    bonitoPhase: 0
+  };
+
+  const cookingPanel = document.getElementById('cooking-panel');
+  const resultPanel = document.getElementById('result-panel');
+  if (cookingPanel) cookingPanel.classList.remove('is-hidden');
+  if (resultPanel) resultPanel.classList.remove('is-visible');
+
+  updateHeatButtons();
+  updateStepUI();
+  updateServeButton();
+  updateHoleKeypad();
+}
+
+// --- Step Progression & UI Sync ---
+function countCompletedInStep(step) {
+  let count = 0;
+  for (let i = 0; i < 6; i++) {
+    const h = game.holes[i];
+    if (step === 1 && h.batter1 >= 0.85) count++;
+    else if (step === 2 && h.octopus) count++;
+    else if (step === 3 && h.batter2 >= 0.85) count++;
+    else if (step === 4 && h.flipCount >= 1) count++;
+  }
+  return count;
+}
+
+function advanceManualStep() {
+  if (!game || game.phase !== 'playing') return;
+  if (game.step < 4) {
+    game.step++;
+    updateStepUI();
+    updateServeButton();
+  }
+}
+
+function checkAutoStepAdvance() {
+  if (!game || game.phase !== 'playing') return;
+  const done = countCompletedInStep(game.step);
+  if (game.step === 1 && done === 6) {
+    game.step = 2;
+  } else if (game.step === 2 && done === 6) {
+    game.step = 3;
+  } else if (game.step === 3 && done === 6) {
+    game.step = 4;
+  }
+  updateStepUI();
+  updateServeButton();
+}
+
+function updateStepUI() {
+  if (!game) return;
+  const chips = document.querySelectorAll('#steps-track .step-chip');
+  chips.forEach(function (chip) {
+    const s = Number(chip.getAttribute('data-step'));
+    chip.classList.remove('is-active', 'is-done');
+    if (game.phase === 'result') {
+      if (s === 5) chip.classList.add('is-active');
+      else chip.classList.add('is-done');
+    } else {
+      if (s === game.step) chip.classList.add('is-active');
+      else if (s < game.step) chip.classList.add('is-done');
+    }
+  });
+
+  const bannerMsg = document.getElementById('banner-msg');
+  const bannerProg = document.getElementById('banner-progress');
+  const kicker = document.getElementById('console-step-kicker');
+  const toolName = document.getElementById('console-tool-name');
+  const title = document.getElementById('console-step-title');
+  const desc = document.getElementById('console-step-desc');
+  const hintTitle = document.getElementById('tool-hint-title');
+  const hintBody = document.getElementById('tool-hint-body');
+  const iconBox = document.getElementById('tool-icon-box');
+  const nextBtn = document.getElementById('btn-next-step');
+  const keypadLabel = document.getElementById('keypad-action-label');
+
+  const done = countCompletedInStep(game.step);
+
+  if (game.phase === 'result') {
+    if (bannerMsg) bannerMsg.textContent = `已裝盤！點擊舟皿上的任一顆章魚燒可檢視單顆火候剖面。`;
+    if (bannerProg) bannerProg.textContent = `完成`;
+    if (nextBtn) nextBtn.style.display = 'none';
+    return;
+  }
+
+  if (nextBtn) {
+    nextBtn.style.display = (game.step < 4 && done >= 1) ? 'inline-flex' : 'none';
+  }
+
+  if (game.step === 1) {
+    if (bannerMsg) bannerMsg.textContent = `點擊烤盤上的每個圓孔，倒入第一層高湯麵糊。`;
+    if (bannerProg) bannerProg.textContent = `${done} / 6 孔`;
+    if (kicker) kicker.textContent = `STEP 01 · POUR BATTER`;
+    if (toolName) toolName.textContent = `目前工具：高湯麵糊壺`;
+    if (title) title.textContent = `倒入第一層麵糊`;
+    if (desc) desc.textContent = `將高湯麵糊注入六孔底層。底層麵糊遇熱會形成最初的脆皮，為章魚提供緩衝墊。`;
+    if (hintTitle) hintTitle.textContent = `倒麵糊操作`;
+    if (hintBody) hintBody.textContent = `點擊圓孔（或按 1–6 鍵）倒入半滿底層麵糊`;
+    if (keypadLabel) keypadLabel.textContent = `快捷倒麵糊`;
+    if (iconBox) iconBox.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11l-1.5 9h-8z"/><path d="M16 11h3a2 2 0 0 1 0 4h-3.4"/><path d="M6 10L3 6h5"/></svg>`;
+  } else if (game.step === 2) {
+    if (bannerMsg) bannerMsg.textContent = `點擊每個已有麵糊的圓孔，放入鮮紅彈牙的章魚塊！`;
+    if (bannerProg) bannerProg.textContent = `${done} / 6 顆`;
+    if (kicker) kicker.textContent = `STEP 02 · ADD OCTOPUS`;
+    if (toolName) toolName.textContent = `目前工具：不鏽鋼料理夾`;
+    if (title) title.textContent = `放入章魚塊`;
+    if (desc) desc.textContent = `趁底層麵糊微微起泡時放入章魚塊。小心別漏放任何一顆，否則會變成空虛麵糊球！`;
+    if (hintTitle) hintTitle.textContent = `夾放章魚操作`;
+    if (hintBody) hintBody.textContent = `點擊圓孔（或按 1–6 鍵）放下章魚塊`;
+    if (keypadLabel) keypadLabel.textContent = `快捷放章魚`;
+    if (iconBox) iconBox.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><path d="M5 5l4 4"/><path d="M19 5l-4 4"/></svg>`;
+  } else if (game.step === 3) {
+    if (bannerMsg) bannerMsg.textContent = `再次點擊圓孔倒入第二層麵糊，鋪滿並蓋住章魚塊。`;
+    if (bannerProg) bannerProg.textContent = `${done} / 6 孔`;
+    if (kicker) kicker.textContent = `STEP 03 · SECOND LAYER`;
+    if (toolName) toolName.textContent = `目前工具：高湯麵糊壺`;
+    if (title) title.textContent = `鋪滿第二層麵糊`;
+    if (desc) desc.textContent = `將麵糊倒滿至烤孔邊緣並微微漫出，這些多出來的麵糊裙邊等會翻面時會收進球體中，讓章魚燒更圓潤飽滿。`;
+    if (hintTitle) hintTitle.textContent = `二次倒麵糊操作`;
+    if (hintBody) hintBody.textContent = `點擊圓孔（或按 1–6 鍵）鋪滿上層麵糊`;
+    if (keypadLabel) keypadLabel.textContent = `快捷補麵糊`;
+    if (iconBox) iconBox.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M5 10h11l-1.5 9h-8z"/><path d="M16 11h3a2 2 0 0 1 0 4h-3.4"/><path d="M6 10L3 6h5"/></svg>`;
+  } else if (game.step === 4) {
+    if (bannerMsg) bannerMsg.textContent = `待底層結膜後，用竹籤「劃過」或「點擊」章魚燒翻面滾圓；各面金黃即按完成！`;
+    if (bannerProg) bannerProg.textContent = `已翻 ${done} / 6`;
+    if (kicker) kicker.textContent = `STEP 04 · FLIP & ROLL`;
+    if (toolName) toolName.textContent = `目前工具：章魚燒竹籤`;
+    if (title) title.textContent = `翻面與滾圓火候控制`;
+    if (desc) desc.textContent = `先半翻 90° 讓上層麵糊流入定型，再持續滾動使六面受熱均勻。別忘了適時調低火力避免焦黑！`;
+    if (hintTitle) hintTitle.textContent = `竹籤翻滾操作`;
+    if (hintBody) hintBody.textContent = `在球體上拖曳滑動（指定翻轉方向）或單擊／按 1–6 鍵順時針翻滾`;
+    if (keypadLabel) keypadLabel.textContent = `快捷翻面 90°`;
+    if (iconBox) iconBox.innerHTML = `<svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20L20 4"/><path d="M16 4h4v4"/></svg>`;
+  }
+}
+
+function updateServeButton() {
+  const btn = document.getElementById('btn-serve');
+  const hint = document.getElementById('serve-hint');
+  if (!btn || !game) return;
+  if (game.phase !== 'playing') {
+    btn.disabled = true;
+    return;
+  }
+  const canServe = game.step === 4;
+  btn.disabled = !canServe;
+  if (hint) {
+    if (!canServe) {
+      hint.textContent = `請先完成步驟 1–3（目前在步驟 ${game.step}）。`;
+    } else {
+      const flipped = countCompletedInStep(4);
+      if (flipped < 6) {
+        hint.textContent = `尚有 ${6 - flipped} 顆未翻面；確認熟度後隨時可按 Enter 起鍋。`;
+      } else {
+        hint.textContent = `全部皆已翻轉過！觀察表皮呈現均勻金黃即可起鍋。`;
+      }
+    }
+  }
+}
+
+function setHeat(level) {
+  if (!game || game.phase !== 'playing') return;
+  game.heatLevel = Math.max(0, Math.min(3, level));
+  ensureAudio();
+  updateHeatButtons();
+}
+
+function updateHeatButtons() {
+  const btns = document.querySelectorAll('.heat-btn');
+  btns.forEach(function (b) {
+    const lv = Number(b.getAttribute('data-heat'));
+    b.classList.toggle('is-selected', lv === game.heatLevel);
+  });
+  const label = document.getElementById('heat-status-label');
+  if (label && game) {
+    label.textContent = `目前：${HEAT_NAMES[game.heatLevel]}`;
+  }
+}
+
+function toggleGuideRing() {
+  showGuideRing = !showGuideRing;
+  const btn = document.getElementById('btn-guide-toggle');
+  if (btn) {
+    btn.classList.toggle('is-on', showGuideRing);
+    btn.textContent = showGuideRing ? `輔助熟度環：開` : `輔助熟度環：關`;
+  }
+}
+
+function toggleSound() {
+  soundEnabled = !soundEnabled;
+  const btn = document.getElementById('btn-sound-toggle');
+  if (btn) {
+    btn.classList.toggle('is-on', soundEnabled);
+    btn.textContent = soundEnabled ? `料理音效：開` : `料理音效：關`;
+  }
+  if (soundEnabled) ensureAudio();
+  updateSizzleAudio();
+}
+
+// --- Hole Actions ---
+function performHoleAction(holeIndex, swipeDx, swipeDy) {
+  if (!game || game.phase !== 'playing') return;
+  if (holeIndex < 0 || holeIndex >= 6) return;
+  const h = game.holes[holeIndex];
+  ensureAudio();
+
+  if (game.cookStartTime === null) {
+    game.cookStartTime = 0;
+  }
+
+  if (game.step === 1) {
+    if (h.batter1 < 1) {
+      h.batter1 = 1;
+      h.pourTime1 = game.elapsed;
+      h.bounceAnim = 1;
+      spawnPourParticles(holeIndex, 8);
+      playTone('pour');
+      checkAutoStepAdvance();
+      updateHoleKeypad();
+    }
+  } else if (game.step === 2) {
+    if (h.batter1 < 0.2) {
+      // Allow pouring first batter if player skipped ahead
+      h.batter1 = 1;
+      h.pourTime1 = game.elapsed;
+    }
+    if (!h.octopus) {
+      h.octopus = true;
+      h.octoDropAnim = 1;
+      h.bounceAnim = 0.8;
+      spawnPourParticles(holeIndex, 5);
+      playTone('octo');
+      checkAutoStepAdvance();
+      updateHoleKeypad();
+    }
+  } else if (game.step === 3) {
+    if (h.batter2 < 1) {
+      h.batter2 = 1;
+      h.collar = 1;
+      h.pourTime2 = game.elapsed;
+      h.bounceAnim = 1;
+      spawnPourParticles(holeIndex, 10);
+      playTone('pour');
+      checkAutoStepAdvance();
+      updateHoleKeypad();
+    }
+  } else if (game.step === 4) {
+    if (h.batter1 < 0.1 && h.batter2 < 0.1) return;
+    flipHole(holeIndex, swipeDx, swipeDy);
+  }
+}
+
+function flipHole(holeIndex, swipeDx, swipeDy) {
+  const h = game.holes[holeIndex];
+  const avgBottom = getBottomCook(h);
+
+  if (h.flipCount === 0) {
+    h.firstFlipCook = avgBottom;
+    if (avgBottom < 0.20) {
+      // Too early — batter hasn't set, causes slight tear!
+      h.tearPenalty = Math.min(1, h.tearPenalty + 0.35);
+      setDynamicBanner(`第 ${holeIndex + 1} 顆麵糊還太生就翻面，表皮微裂了！`);
+    } else if (avgBottom <= 0.85) {
+      setDynamicBanner(`第 ${holeIndex + 1} 顆定型時機正好，裙邊順利收進球體！`);
+    } else {
+      setDynamicBanner(`第 ${holeIndex + 1} 顆底面偏熟才翻面，接縫會稍微明顯。`);
+    }
+  }
+
+  h.flipCount++;
+  h.bounceAnim = 0.7;
+
+  // Tuck collar & shape sphere
+  if (!h.tucked) {
+    h.tucked = true;
+    h.collar = Math.max(0, h.collar - 0.6);
+  } else {
+    h.collar = Math.max(0, h.collar - 0.4);
+  }
+
+  // Shape improves cleanly when flipped around golden setting point
+  const timingQuality = (avgBottom >= 0.22 && avgBottom <= 0.90) ? 1.0 : 0.65;
+  h.roundness = Math.min(1.0, h.roundness + 0.24 * timingQuality);
+
+  // Determine rotation axis perpendicular to swipe direction
+  let ax = 0;
+  let ay = 1;
+  let angle = Math.PI * 0.55; // ~100 degrees roll
+  if (typeof swipeDx === 'number' && typeof swipeDy === 'number' && Math.hypot(swipeDx, swipeDy) > 8) {
+    // Swipe right (+dx) rotates around +Y axis; swipe down (+dy) rotates around -X axis
+    ax = -swipeDy;
+    ay = swipeDx;
+    angle = Math.PI * 0.62;
+  } else {
+    // Alternate axis slightly on click so consecutive clicks roll all faces
+    const dirs = [
+      [0, 1],
+      [1, 0.3],
+      [-0.4, 1],
+      [0.8, -0.5]
+    ];
+    const d = dirs[h.flipCount % dirs.length];
+    ax = d[0];
+    ay = d[1];
+  }
+  const len = Math.hypot(ax, ay) || 1;
+  h.animAxisX = ax / len;
+  h.animAxisY = ay / len;
+  h.animRotRemaining += angle;
+
+  playTone('flip');
+  spawnPourParticles(holeIndex, 4);
+  updateServeButton();
+  updateHoleKeypad();
+}
+
+function triggerHoleButton(index) {
+  if (!game) return;
+  if (game.phase === 'result') {
+    selectResultHole(index);
+    return;
+  }
+  performHoleAction(index);
+}
+
+let bannerResetTimer = null;
+function setDynamicBanner(msg) {
+  const el = document.getElementById('banner-msg');
+  if (!el) return;
+  el.textContent = msg;
+  if (bannerResetTimer) clearTimeout(bannerResetTimer);
+  bannerResetTimer = setTimeout(function () {
+    if (game && game.phase === 'playing' && game.step === 4) {
+      updateStepUI();
+    }
+  }, 2400);
+}
+
+// --- Physics Update Loop ---
+function getBottomCook(h) {
+  let sum = 0;
+  let wSum = 0;
+  for (let i = 0; i < SPHERE_DIRS.length; i++) {
+    const tp = transformPoint(h.rotMat, SPHERE_DIRS[i]);
+    // tp.y > 0 means facing downward into hot cavity
+    if (tp.y > 0.15) {
+      const w = tp.y;
+      sum += h.patches[i] * w;
+      wSum += w;
+    }
+  }
+  return wSum > 0 ? sum / wSum : 0;
+}
+
+function getPatchStats(h) {
+  let sum = 0;
+  let maxVal = 0;
+  let minVal = 99;
+  for (let i = 0; i < h.patches.length; i++) {
+    const v = h.patches[i];
+    sum += v;
+    if (v > maxVal) maxVal = v;
+    if (v < minVal) minVal = v;
+  }
+  const avg = sum / h.patches.length;
+  let varSum = 0;
+  for (let i = 0; i < h.patches.length; i++) {
+    const d = h.patches[i] - avg;
+    varSum += d * d;
+  }
+  const stdDev = Math.sqrt(varSum / h.patches.length);
+  return { avg: avg, max: maxVal, min: minVal, stdDev: stdDev };
+}
+
+function spawnPourParticles(holeIndex, count) {
+  if (!game) return;
+  for (let i = 0; i < count; i++) {
+    game.particles.push({
+      hole: holeIndex,
+      ox: (Math.random() - 0.5) * 0.65,
+      oy: (Math.random() - 0.5) * 0.65,
+      vx: (Math.random() - 0.5) * 0.2,
+      vy: -0.35 - Math.random() * 0.45,
+      life: 0.45 + Math.random() * 0.45,
+      maxLife: 0.85,
+      size: 2 + Math.random() * 3.5,
+      type: 'steam'
+    });
+  }
+}
+
+function stepPhysics(dt) {
+  if (!game) return;
+  if (game.phase === 'result') {
+    game.bonitoPhase += dt * 2.4;
+    return;
+  }
+
+  // Count elapsed once first batter hits the pan
+  const anyBatter = game.holes.some(function (h) { return h.batter1 > 0; });
+  if (anyBatter) {
+    game.elapsed += dt;
+  }
+
+  // Cast iron thermal inertia!
+  const targetTemp = HEAT_TARGETS[game.heatLevel];
+  const inertiaRate = targetTemp > game.panTemp ? 0.55 : 0.24; // Heats faster than it cools!
+  game.panTemp += (targetTemp - game.panTemp) * inertiaRate * dt;
+
+  // Heat conduction to each hole
+  const tempEffective = Math.max(0, (game.panTemp - 90) / 115); // ~1.0 at 205°C, ~1.35 at 248°C
+
+  let burningCount = 0;
+
+  for (let i = 0; i < 6; i++) {
+    const h = game.holes[i];
+
+    // Decay animations
+    if (h.octoDropAnim > 0) h.octoDropAnim = Math.max(0, h.octoDropAnim - dt * 4);
+    if (h.bounceAnim > 0) h.bounceAnim = Math.max(0, h.bounceAnim - dt * 4.5);
+
+    // Smoothly execute queued flip rotation
+    if (h.animRotRemaining > 0.001) {
+      const stepRot = Math.min(h.animRotRemaining, dt * 8.5);
+      h.rotMat = rotateMatAxis(h.rotMat, h.animAxisX, h.animAxisY, stepRot);
+      h.animRotRemaining -= stepRot;
+    }
+
+    if (h.batter1 <= 0) continue;
+
+    // Slight center burner warmth on middle column (#2, #5)
+    const isCenterCol = (i === 1 || i === 4);
+    const localHeat = tempEffective * (isCenterCol ? 1.07 : 0.98);
+
+    // Surface heating on downward-facing sphere patches
+    const contactRate = 0.145 * localHeat;
+    for (let p = 0; p < SPHERE_DIRS.length; p++) {
+      const tp = transformPoint(h.rotMat, SPHERE_DIRS[p]);
+      // Before second batter is poured, only bottom hemisphere cooks
+      if (h.batter2 <= 0 && SPHERE_DIRS[p].y < 0) continue;
+      if (tp.y > -0.05) {
+        const contactWeight = Math.max(0, (tp.y + 0.15) / 1.15);
+        h.patches[p] += contactRate * contactWeight * dt;
+      }
+    }
+
+    // Core cooking (conducts inward from surface heat & pan temp)
+    if (h.batter2 > 0) {
+      h.coreCook += 0.042 * localHeat * dt;
+    } else {
+      h.coreCook += 0.022 * localHeat * dt;
+    }
+
+    const stats = getPatchStats(h);
+    if (stats.max > 1.38) burningCount++;
+
+    // Ambient steam / smoke particles
+    if (localHeat > 0.3 && Math.random() < dt * (stats.max > 1.35 ? 6.5 : 2.2)) {
+      game.particles.push({
+        hole: i,
+        ox: (Math.random() - 0.5) * 0.6,
+        oy: -0.25 + (Math.random() - 0.5) * 0.3,
+        vx: (Math.random() - 0.5) * 0.12,
+        vy: -0.35 - Math.random() * 0.3,
+        life: 0.7,
+        maxLife: 0.7,
+        size: stats.max > 1.35 ? 5 + Math.random() * 5 : 3 + Math.random() * 3,
+        type: stats.max > 1.35 ? 'smoke' : 'steam'
+      });
+    }
+  }
+
+  // Update particles
+  for (let i = game.particles.length - 1; i >= 0; i--) {
+    const pt = game.particles[i];
+    pt.ox += pt.vx * dt;
+    pt.oy += pt.vy * dt;
+    pt.life -= dt;
+    if (pt.life <= 0) game.particles.splice(i, 1);
+  }
+
+  // Live HUD updates
+  const timeEl = document.getElementById('hud-time');
+  const tempEl = document.getElementById('hud-temp');
+  const meterText = document.getElementById('temp-meter-text');
+  const meterFill = document.getElementById('temp-meter-fill');
+  if (timeEl) timeEl.textContent = `${game.elapsed.toFixed(1)}s`;
+  if (tempEl) {
+    tempEl.textContent = `${Math.round(game.panTemp)}°C`;
+    tempEl.classList.toggle('is-hot', game.panTemp > 215);
+  }
+  if (meterText) meterText.textContent = `${Math.round(game.panTemp)}°C / 248°C`;
+  if (meterFill) {
+    const pct = Math.max(0, Math.min(100, ((game.panTemp - 40) / 208) * 100));
+    meterFill.style.width = `${pct.toFixed(1)}%`;
+    meterFill.classList.remove('is-warm', 'is-hot');
+    if (game.panTemp > 212) meterFill.classList.add('is-hot');
+    else if (game.panTemp > 140) meterFill.classList.add('is-warm');
+  }
+
+  // Periodic keypad text refresh (every ~0.25s equivalent)
+  if (Math.floor(game.elapsed * 4) !== Math.floor((game.elapsed - dt) * 4)) {
+    updateHoleKeypad();
+    if (burningCount >= 3 && game.step === 4) {
+      const b = document.getElementById('banner-msg');
+      if (b && !bannerResetTimer) {
+        b.textContent = `注意！已有 ${burningCount} 顆開始冒焦煙，請快翻滾或轉小火！`;
+      }
+    }
+  }
+
+  updateSizzleAudio();
+
+  // Safety cutoff like source game's timeout
+  if (game.elapsed >= MAX_COOK_TIME) {
+    serveTakoyaki(true);
+  }
+}
+
+function updateHoleKeypad() {
+  if (!game) return;
+  for (let i = 0; i < 6; i++) {
+    const h = game.holes[i];
+    const el = document.getElementById('hole-state-' + i);
+    const btn = el ? el.parentElement : null;
+    if (!el || !btn) continue;
+
+    btn.classList.toggle('is-selected', game.phase === 'result' && game.selectedResultHole === i);
+    el.classList.remove('is-burnt', 'is-gold');
+
+    if (h.batter1 <= 0) {
+      el.textContent = `空孔`;
+    } else if (game.step <= 3 && h.batter2 <= 0) {
+      if (!h.octopus) el.textContent = `底層麵糊`;
+      else el.textContent = `已放章魚`;
+    } else {
+      const st = getPatchStats(h);
+      if (st.max > 1.38) {
+        el.textContent = `焦黑`;
+        el.classList.add('is-burnt');
+      } else if (st.avg >= 0.78 && st.avg <= 1.18 && st.stdDev < 0.25) {
+        el.textContent = `金黃`;
+        el.classList.add('is-gold');
+      } else if (h.flipCount === 0) {
+        el.textContent = `待翻面`;
+      } else {
+        el.textContent = `已翻 ${h.flipCount}`;
+      }
+    }
+  }
+}
+
+// --- Scoring & Evaluation Engine ---
+function evaluateTakoyaki() {
+  const ballReports = [];
+  let sumSurface = 0;
+  let sumCore = 0;
+  let sumShape = 0;
+  let sumIng = 0;
+  let totalOcto = 0;
+  let totalChar = 0;
+  let totalTears = 0;
+  let totalFlips = 0;
+  let avgCoreAll = 0;
+  let maxStdDev = 0;
+
+  for (let i = 0; i < 6; i++) {
+    const h = game.holes[i];
+    const st = getPatchStats(h);
+
+    // 1. Surface score (35 pts max per ball)
+    let patchScoreSum = 0;
+    let charPatches = 0;
+    for (let p = 0; p < h.patches.length; p++) {
+      const v = h.patches[p];
+      let ps = 1.0;
+      if (v < 0.80) {
+        ps = Math.max(0, 1 - Math.pow((0.80 - v) / 0.75, 1.35));
+      } else if (v <= 1.16) {
+        ps = 1.0; // Ideal golden-amber crust!
+      } else if (v <= 1.42) {
+        ps = Math.max(0.25, 1 - ((v - 1.16) / 0.35));
+      } else {
+        ps = Math.max(0, 0.25 - (v - 1.42) * 0.7);
+        charPatches++;
+      }
+      patchScoreSum += ps;
+    }
+    const avgPatchQuality = patchScoreSum / h.patches.length;
+    const evennessFactor = Math.max(0.2, 1 - st.stdDev * 1.15);
+    const sScore = 35 * (avgPatchQuality * 0.78 + evennessFactor * 0.22);
+
+    // 2. Core score (25 pts max per ball)
+    let cScore = 0;
+    if (h.coreCook >= 0.78 && h.coreCook <= 1.08) {
+      cScore = 25; // Creamy torotoro center!
+    } else if (h.coreCook < 0.78) {
+      cScore = 25 * Math.max(0, Math.pow(h.coreCook / 0.78, 1.4));
+    } else {
+      cScore = 25 * Math.max(0.15, 1 - (h.coreCook - 1.08) * 1.1);
+    }
+
+    // 3. Shape score (20 pts max per ball)
+    let shScore = 0;
+    if (h.batter1 > 0 && h.batter2 > 0) {
+      shScore = 20 * Math.max(0, Math.min(1, h.roundness - h.tearPenalty * 0.35));
+      if (h.flipCount === 0) shScore = Math.min(shScore, 4);
+    } else if (h.batter1 > 0) {
+      shScore = 5 * h.roundness;
+    }
+
+    // 4. Ingredient score (20 pts max per ball)
+    let inScore = 0;
+    if (h.batter1 > 0.5) inScore += 6;
+    if (h.octopus) { inScore += 8; totalOcto++; }
+    if (h.batter2 > 0.5) inScore += 6;
+
+    const ballTotal = Math.max(0, Math.min(100, sScore + cScore + shScore + inScore));
+
+    sumSurface += sScore;
+    sumCore += cScore;
+    sumShape += shScore;
+    sumIng += inScore;
+    totalChar += charPatches;
+    totalTears += h.tearPenalty;
+    totalFlips += h.flipCount;
+    avgCoreAll += h.coreCook;
+    if (st.stdDev > maxStdDev) maxStdDev = st.stdDev;
+
+    // Generate single-ball diagnosis
+    let note = ``;
+    if (!h.octopus) {
+      note = `這顆忘了放章魚，吃起來只有麵糊香。`;
+    } else if (charPatches >= 4) {
+      note = `表面有多處燒焦苦味，這面在熱鐵板上停太久了。`;
+    } else if (h.coreCook < 0.55) {
+      note = `中心仍呈現生麵糊狀，需要再多加熱一下。`;
+    } else if (h.flipCount === 0) {
+      note = `完全沒有翻面，變成扁平的半圓煎餅。`;
+    } else if (st.stdDev > 0.32) {
+      note = `上色不均勻，有的地方焦脆、有的地方還白白的。`;
+    } else if (ballTotal >= 92) {
+      note = `金黃酥脆外皮包覆著滾燙滑順的高湯內餡，完美！`;
+    } else if (h.coreCook > 1.2) {
+      note = `加熱稍微過頭，內餡高湯水分偏乾。`;
+    } else {
+      note = `整體熟度不錯，再多滾動一兩次會更圓潤均勻。`;
+    }
+
+    ballReports.push({
+      index: i,
+      score: ballTotal,
+      surfaceAvg: st.avg,
+      surfaceStd: st.stdDev,
+      charPatches: charPatches,
+      coreCook: h.coreCook,
+      roundness: h.roundness,
+      octopus: h.octopus,
+      flipCount: h.flipCount,
+      note: note
+    });
+  }
+
+  const avgSurface = sumSurface / 6;
+  const avgCore = sumCore / 6;
+  const avgShape = sumShape / 6;
+  const avgIng = sumIng / 6;
+  avgCoreAll /= 6;
+
+  // Rhythm & timing adjustment (-8 to +2)
+  let rhythmAdj = 0;
+  let rhythmLabel = `節奏適中`;
+  if (game.elapsed > 58) {
+    rhythmAdj = -Math.min(8, (game.elapsed - 58) * 0.25);
+    rhythmLabel = `料理偏久 (${game.elapsed.toFixed(1)}s)`;
+  } else if (game.elapsed >= 22 && game.elapsed <= 45 && avgSurface >= 28 && avgCore >= 20) {
+    rhythmAdj = 1.5;
+    rhythmLabel = `黃金節奏 (${game.elapsed.toFixed(1)}s)`;
+  }
+
+  let finalScore = Math.max(0, Math.min(100, avgSurface + avgCore + avgShape + avgIng + rhythmAdj));
+  finalScore = Math.round(finalScore * 10) / 10;
+
+  // Determine Title, Verdict & Root Cause
+  let title = ``;
+  let rankBadge = ``;
+  let verdict = ``;
+  let cause = ``;
+
+  if (totalOcto <= 3) {
+    title = `無章魚的空虛高湯球`;
+    rankBadge = `食材遺漏`;
+    verdict = `咬開酥脆外皮後竟然找不到彈牙的章魚塊……只剩下滿滿的孤獨麵糊！`;
+    cause = `原因：有 ${6 - totalOcto} 顆章魚燒漏放了章魚塊，材料配比大幅失分。`;
+  } else if (totalChar >= 22) {
+    title = `漆黑的碳烤彈珠`;
+    rankBadge = `火候失控`;
+    verdict = `整盤章魚燒散發出濃濃的焦炭氣息，外表堅硬得像火山岩。`;
+    cause = `原因：火力過猛或未提早降溫，鑄鐵盤餘溫持續燒焦了外皮。`;
+  } else if (avgCoreAll < 0.45) {
+    title = `生麵糊高湯濃湯`;
+    rankBadge = `嚴重夾生`;
+    verdict = `外皮白皙軟塌，竹籤一戳就流出沒熟的生麵漿，完全無法成形。`;
+    cause = `原因：起鍋時間太早（僅 ${game.elapsed.toFixed(1)} 秒），中心麵糊尚未熟透。`;
+  } else if (totalFlips <= 3) {
+    title = `鐵板章魚可樂餅`;
+    rankBadge = `忘記翻面`;
+    verdict = `底部已經煎熟，但上半部依然扁平，看起來比較像六塊小煎餅。`;
+    cause = `原因：翻面次數過少，未能將第二層麵糊滾入收圓。`;
+  } else if (maxStdDev > 0.38 && avgSurface < 25) {
+    title = `陰陽兩極章魚燒`;
+    rankBadge = `受熱不均`;
+    verdict = `一面焦黑苦澀、另一面卻還白嫩偏生，展現出極端的反差口感。`;
+    cause = `原因：翻滾頻率不夠平均，部分球面長時間接觸炙熱鍋底。`;
+  } else if (totalTears >= 1.4 && avgShape < 12) {
+    title = `破碎的麵糊遺跡`;
+    rankBadge = `操之過急`;
+    verdict = `外皮碎裂成片狀，章魚和內餡在鐵板上四處逃散。`;
+    cause = `原因：底層麵糊還沒凝固結膜就急著用竹籤翻動，導致破皮散架。`;
+  } else if (avgCoreAll > 1.24) {
+    title = `過乾的章魚乾麵包`;
+    rankBadge = `過度烘烤`;
+    verdict = `雖然外表圓滾，但裡面的柴魚高湯水分都烤乾了，口感偏向乾硬麵團。`;
+    cause = `原因：在鐵板上停留過久，或未適時關火導致中心過度收乾。`;
+  } else if (finalScore >= 95.0) {
+    title = `道頓堀傳說・神之章魚燒`;
+    rankBadge = `最高傑作`;
+    verdict = `完美的 360° 琥珀金黃脆殼，咬下去內餡如奶油般滾燙化開，連大阪老師傅都要鞠躬！`;
+    cause = `關鍵：精準的半翻時機、提早降溫掌握餘溫，以及極致均勻的竹籤滾圓！`;
+  } else if (finalScore >= 87.0) {
+    title = `屋台達人・黃金章魚燒`;
+    rankBadge = `職人水準`;
+    verdict = `外皮酥香、內餡滑嫩多汁，淋上濃郁醬汁與會跳舞的柴魚片，排隊人潮都聞香而來。`;
+    cause = `表現：受熱均勻且形狀飽滿，僅在少數球面有極細微的熟度落差。`;
+  } else if (finalScore >= 73.0) {
+    title = `人氣夜市・美味章魚燒`;
+    rankBadge = `合格美味`;
+    verdict = `是一船讓人滿足的街頭小吃，章魚鮮甜與酥香麵皮都在水準之上。`;
+    cause = `建議：可再多滾動 1–2 圈或提早一階轉弱火，讓色澤更趨近完美金黃。`;
+  } else {
+    title = `家庭派對・個性章魚燒`;
+    rankBadge = `尚可入口`;
+    verdict = `雖然外型或熟度帶點手工的隨性，但趁熱淋上美乃滋還是挺好吃的！`;
+    cause = `原因：部分章魚燒熟度不均或塑形偏扁，建議專注照顧每一孔的翻面節奏。`;
+  }
+
+  return {
+    score: finalScore,
+    title: title,
+    rankBadge: rankBadge,
+    verdict: verdict,
+    cause: cause,
+    elapsed: game.elapsed,
+    breakdown: [
+      { name: `外皮金黃均勻度`, val: avgSurface, max: 35 },
+      { name: `內部滑嫩熟度`, val: avgCore, max: 25 },
+      { name: `圓潤塑形度`, val: avgShape, max: 20 },
+      { name: `餡料與麵糊比例`, val: avgIng, max: 20 },
+      { name: `火候節奏 (${rhythmLabel})`, val: rhythmAdj, max: 0, isAdj: true }
+    ],
+    balls: ballReports
+  };
+}
+
+function serveTakoyaki(forcedTimeout) {
+  if (!game || game.phase !== 'playing') return;
+  if (!forcedTimeout && game.step < 4) return;
+
+  const res = evaluateTakoyaki();
+  if (forcedTimeout) {
+    res.cause = `料理超過 ${MAX_COOK_TIME} 秒自動熄火起鍋！` + res.cause;
+  }
+
+  game.phase = 'result';
+  game.step = 5;
+  game.result = res;
+  game.selectedResultHole = 0;
+
+  updateSizzleAudio();
+  playTone('serve');
+
+  const cookingPanel = document.getElementById('cooking-panel');
+  const resultPanel = document.getElementById('result-panel');
+  if (cookingPanel) cookingPanel.classList.add('is-hidden');
+  if (resultPanel) resultPanel.classList.add('is-visible');
+
+  renderResultPanel(res);
+  updateStepUI();
+  updateHoleKeypad();
+  saveAttemptToArchive(res);
+}
+
+function renderResultPanel(res) {
+  const scoreEl = document.getElementById('res-score');
+  const titleEl = document.getElementById('res-title');
+  const badgeEl = document.getElementById('res-rank-badge');
+  const timeEl = document.getElementById('res-time-used');
+  const verdictEl = document.getElementById('res-verdict');
+  const causeEl = document.getElementById('res-cause');
+  const listEl = document.getElementById('res-breakdown');
+
+  if (scoreEl) scoreEl.textContent = res.score.toFixed(1);
+  if (titleEl) titleEl.textContent = res.title;
+  if (badgeEl) badgeEl.textContent = res.rankBadge;
+  if (timeEl) timeEl.textContent = `耗時 ${res.elapsed.toFixed(1)}s`;
+  if (verdictEl) verdictEl.textContent = res.verdict;
+  if (causeEl) causeEl.textContent = res.cause;
+
+  if (listEl) {
+    listEl.innerHTML = '';
+    for (let i = 0; i < res.breakdown.length; i++) {
+      const b = res.breakdown[i];
+      const row = document.createElement('div');
+      row.className = 'breakdown-row';
+      if (b.isAdj) {
+        const sign = b.val >= 0 ? `+${b.val.toFixed(1)}` : b.val.toFixed(1);
+        row.innerHTML = `<span class="breakdown-name">${b.name}</span><span class="breakdown-val">${sign} 分</span>`;
+      } else {
+        const pct = Math.max(0, Math.min(100, (b.val / b.max) * 100));
+        const fillClass = pct >= 78 ? '' : (pct >= 50 ? 'is-warn' : 'is-bad');
+        row.innerHTML = `
+          <span class="breakdown-name">${b.name}</span>
+          <span class="breakdown-val">${b.val.toFixed(1)} / ${b.max}</span>
+          <div class="breakdown-bar"><div class="breakdown-fill ${fillClass}" style="width:${pct.toFixed(1)}%"></div></div>
+        `;
+      }
+      listEl.appendChild(row);
+    }
+  }
+
+  selectResultHole(0);
+}
+
+function selectResultHole(index) {
+  if (!game || !game.result) return;
+  game.selectedResultHole = index;
+  const br = game.result.balls[index];
+  const nameEl = document.getElementById('insp-name');
+  const scoreEl = document.getElementById('insp-score');
+  const detailEl = document.getElementById('insp-detail');
+
+  let crustLabel = `金黃酥香`;
+  if (br.charPatches >= 3) crustLabel = `局部焦黑`;
+  else if (br.surfaceAvg < 0.65) crustLabel = `偏白未上色`;
+  else if (br.surfaceAvg > 1.25) crustLabel = `深褐偏焦`;
+
+  let coreLabel = `滑嫩多汁`;
+  if (br.coreCook < 0.65) coreLabel = `夾生濕黏`;
+  else if (br.coreCook > 1.2) coreLabel = `乾硬過熟`;
+
+  if (nameEl) nameEl.textContent = `第 ${index + 1} 顆章魚燒`;
+  if (scoreEl) scoreEl.textContent = `單顆 ${br.score.toFixed(1)} 分`;
+  if (detailEl) {
+    detailEl.textContent = `外皮：${crustLabel}｜內餡：${coreLabel}｜翻滾 ${br.flipCount} 次。${br.note}`;
+  }
+}
+
+// --- Canvas Geometry & Rendering ---
+function getGridLayout(w, h) {
+  const plateW = Math.min(w * 0.86, h * 1.22);
+  const plateH = plateW * 0.68;
+  const px = (w - plateW) / 2;
+  const py = (h - plateH) / 2 + 6;
+  const cols = 3;
+  const rows = 2;
+  const cellW = plateW * 0.84 / cols;
+  const cellH = plateH * 0.80 / rows;
+  const startX = px + plateW * 0.08 + cellW * 0.5;
+  const startY = py + plateH * 0.10 + cellH * 0.5;
+  const r = Math.min(cellW, cellH) * 0.41;
+
+  const holes = [];
+  for (let row = 0; row < rows; row++) {
+    for (let col = 0; col < cols; col++) {
+      holes.push({
+        x: startX + col * cellW,
+        y: startY + row * cellH,
+        r: r
+      });
+    }
+  }
+  return { px: px, py: py, plateW: plateW, plateH: plateH, holes: holes };
+}
+
+function getCookColor(cookVal) {
+  // Interpolate cookVal: 0 (raw) -> 0.55 (pale) -> 0.98 (gold) -> 1.32 (deep) -> 1.65 (char)
+  if (cookVal <= 0.45) {
+    return lerpHex(COLORS['batter-raw'], COLORS['crust-pale'], cookVal / 0.45);
+  } else if (cookVal <= 0.95) {
+    return lerpHex(COLORS['crust-pale'], COLORS['crust-gold'], (cookVal - 0.45) / 0.50);
+  } else if (cookVal <= 1.32) {
+    return lerpHex(COLORS['crust-gold'], COLORS['crust-deep'], (cookVal - 0.95) / 0.37);
+  } else {
+    return lerpHex(COLORS['crust-deep'], COLORS['crust-char'], Math.min(1, (cookVal - 1.32) / 0.35));
+  }
+}
+
+function lerpHex(hexA, hexB, t) {
+  const clampT = Math.max(0, Math.min(1, t));
+  const a = parseHex(hexA);
+  const b = parseHex(hexB);
+  const r = Math.round(a[0] + (b[0] - a[0]) * clampT);
+  const g = Math.round(a[1] + (b[1] - a[1]) * clampT);
+  const bl = Math.round(a[2] + (b[2] - a[2]) * clampT);
+  return 'rgb(' + r + ',' + g + ',' + bl + ')';
+}
+
+function parseHex(hex) {
+  const clean = (hex || '#000000').replace('#', '');
+  if (clean.length === 3) {
+    return [
+      parseInt(clean[0] + clean[0], 16),
+      parseInt(clean[1] + clean[1], 16),
+      parseInt(clean[2] + clean[2], 16)
+    ];
+  }
+  return [
+    parseInt(clean.slice(0, 2), 16) || 0,
+    parseInt(clean.slice(2, 4), 16) || 0,
+    parseInt(clean.slice(4, 6), 16) || 0
+  ];
+}
+
+function drawTakoyakiBall(ctx, cx, cy, r, h, index, isResultBoat) {
+  // Bounce / squash scaling
+  const bScale = 1 + Math.sin(h.bounceAnim * Math.PI) * 0.08;
+  const ballR = r * (0.88 + h.roundness * 0.14) * bScale;
+
+  // 1. Overflow collar (before fully tucked)
+  if (!isResultBoat && h.batter2 > 0 && h.collar > 0.05) {
+    ctx.save();
+    ctx.beginPath();
+    const collarR = r * (1.03 + h.collar * 0.16);
+    for (let a = 0; a < 16; a++) {
+      const ang = (a / 16) * Math.PI * 2;
+      const wobble = 1 + Math.sin(ang * 3 + index * 2) * 0.07 * h.collar;
+      const px = cx + Math.cos(ang) * collarR * wobble;
+      const py = cy + Math.sin(ang) * collarR * wobble * 0.92;
+      if (a === 0) ctx.moveTo(px, py);
+      else ctx.lineTo(px, py);
+    }
+    ctx.closePath();
+    ctx.fillStyle = getCookColor(Math.min(0.65, getBottomCook(h) * 0.7));
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // 2. Main batter / sphere body
+  if (h.batter1 <= 0 && h.batter2 <= 0) return;
+
+  ctx.save();
+
+  // If Step 1 or 2 (no second batter yet), draw bottom pool + octopus sitting inside
+  if (h.batter2 <= 0 && !isResultBoat) {
+    const poolR = r * 0.86 * bScale;
+    ctx.beginPath();
+    ctx.arc(cx, cy + 2, poolR, 0, Math.PI * 2);
+    ctx.fillStyle = getCookColor(getBottomCook(h) * 0.55);
+    ctx.fill();
+
+    // Subtle simmering edge ring
+    ctx.strokeStyle = COLORS['batter-edge'];
+    ctx.lineWidth = 2;
+    ctx.stroke();
+
+    if (h.octopus) {
+      const dropScale = 1 + h.octoDropAnim * 0.35;
+      drawOctopusChunk(ctx, cx, cy, r * 0.34 * dropScale);
+    }
+    ctx.restore();
+    return;
+  }
+
+  // Full 3D-patched takoyaki sphere (Steps 3, 4, and Boat Result)
+  ctx.beginPath();
+  // Slightly irregular silhouette if roundness < 0.85
+  const flatY = 1 - (1 - h.roundness) * 0.14;
+  ctx.ellipse(cx, cy, ballR, ballR * flatY, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  // Base fill (average cook)
+  const st = getPatchStats(h);
+  ctx.fillStyle = getCookColor(st.avg);
+  ctx.fillRect(cx - ballR - 2, cy - ballR - 2, ballR * 2 + 4, ballR * 2 + 4);
+
+  // Render camera-facing patches sorted back-to-front (top view: -y is camera up? Let's define camera looking down along -Y!)
+  // Wait: in our rotation model, +y is DOWN into the pan, so -y is UP toward the camera!
+  const visible = [];
+  for (let i = 0; i < SPHERE_DIRS.length; i++) {
+    const tp = transformPoint(h.rotMat, SPHERE_DIRS[i]);
+    // tp.y <= 0.35 means facing camera (upward)
+    if (tp.y <= 0.40) {
+      visible.push({
+        sx: cx + tp.x * ballR * 0.86,
+        sy: cy + tp.z * ballR * 0.86 * flatY,
+        depth: -tp.y,
+        cook: h.patches[i]
+      });
+    }
+  }
+  visible.sort(function (a, b) { return a.depth - b.depth; });
+
+  for (let i = 0; i < visible.length; i++) {
+    const vp = visible[i];
+    const patchR = ballR * 0.62;
+    const grad = ctx.createRadialGradient(vp.sx, vp.sy, 1, vp.sx, vp.sy, patchR);
+    const col = getCookColor(vp.cook);
+    grad.addColorStop(0, col);
+    grad.addColorStop(0.55, col);
+    grad.addColorStop(1, 'rgba(0,0,0,0)');
+    ctx.globalAlpha = 0.88;
+    ctx.fillStyle = grad;
+    ctx.beginPath();
+    ctx.arc(vp.sx, vp.sy, patchR, 0, Math.PI * 2);
+    ctx.fill();
+  }
+  ctx.globalAlpha = 1;
+
+  // Crispy pores / seasoning speckles if golden
+  if (st.avg > 0.55) {
+    ctx.fillStyle = COLORS['crust-deep'];
+    ctx.globalAlpha = Math.min(0.28, (st.avg - 0.55) * 0.4);
+    for (let k = 0; k < 7; k++) {
+      const spAng = k * 0.9 + index;
+      const spR = ballR * (0.25 + (k % 3) * 0.2);
+      ctx.beginPath();
+      ctx.arc(cx + Math.cos(spAng) * spR, cy + Math.sin(spAng) * spR * 0.85, 1.5, 0, Math.PI * 2);
+      ctx.fill();
+    }
+    ctx.globalAlpha = 1;
+  }
+
+  // Spherical ambient shading + specular oil highlight
+  const shadeGrad = ctx.createRadialGradient(
+    cx - ballR * 0.32, cy - ballR * 0.32, ballR * 0.1,
+    cx, cy, ballR * 1.05
+  );
+  shadeGrad.addColorStop(0, 'rgba(255, 250, 235, 0.26)');
+  shadeGrad.addColorStop(0.65, 'rgba(0, 0, 0, 0)');
+  shadeGrad.addColorStop(1, 'rgba(20, 14, 10, 0.45)');
+  ctx.fillStyle = shadeGrad;
+  ctx.fillRect(cx - ballR - 2, cy - ballR - 2, ballR * 2 + 4, ballR * 2 + 4);
+
+  // Subtle peek of octopus if torn early
+  if (h.octopus && h.tearPenalty > 0.2 && !isResultBoat) {
+    drawOctopusChunk(ctx, cx + ballR * 0.22, cy + ballR * 0.15, ballR * 0.22);
+  }
+
+  ctx.restore();
+
+  // Result boat garnish (Sauce, Mayo, Aonori, Bonito!)
+  if (isResultBoat) {
+    drawResultGarnish(ctx, cx, cy, ballR, flatY, index);
+  }
+}
+
+function drawOctopusChunk(ctx, x, y, r) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(x, y, r, r * 0.82, 0.35, 0, Math.PI * 2);
+  ctx.fillStyle = COLORS['octo-body'];
+  ctx.fill();
+  ctx.strokeStyle = COLORS['tertiary'];
+  ctx.lineWidth = 1.5;
+  ctx.stroke();
+  // Cute suction cups
+  ctx.fillStyle = COLORS['octo-sucker'];
+  ctx.beginPath();
+  ctx.arc(x - r * 0.28, y - r * 0.15, r * 0.16, 0, Math.PI * 2);
+  ctx.arc(x + r * 0.2, y + r * 0.15, r * 0.14, 0, Math.PI * 2);
+  ctx.fill();
+  ctx.restore();
+}
+
+function drawResultGarnish(ctx, cx, cy, ballR, flatY, index) {
+  ctx.save();
+  ctx.beginPath();
+  ctx.ellipse(cx, cy, ballR, ballR * flatY, 0, 0, Math.PI * 2);
+  ctx.clip();
+
+  // Glossy takoyaki sauce cap on upper hemisphere
+  ctx.fillStyle = COLORS['sauce-gloss'];
+  ctx.globalAlpha = 0.86;
+  ctx.beginPath();
+  ctx.ellipse(cx, cy - ballR * 0.18, ballR * 0.72, ballR * 0.44, 0, 0, Math.PI * 2);
+  ctx.fill();
+
+  // Mayo zig-zag drizzle
+  ctx.globalAlpha = 0.92;
+  ctx.strokeStyle = COLORS['mayo-line'];
+  ctx.lineWidth = Math.max(1.8, ballR * 0.065);
+  ctx.lineCap = 'round';
+  ctx.lineJoin = 'round';
+  ctx.beginPath();
+  const mw = ballR * 0.56;
+  const mh = ballR * 0.35;
+  ctx.moveTo(cx - mw, cy - mh);
+  ctx.lineTo(cx + mw * 0.5, cy - mh * 0.6);
+  ctx.lineTo(cx - mw * 0.7, cy - mh * 0.1);
+  ctx.lineTo(cx + mw * 0.8, cy + mh * 0.15);
+  ctx.lineTo(cx - mw * 0.4, cy + mh * 0.42);
+  ctx.stroke();
+
+  // Aonori green flecks
+  ctx.fillStyle = COLORS['aonori-leaf'];
+  for (let a = 0; a < 8; a++) {
+    const ang = a * 0.85 + index * 1.3;
+    const rad = ballR * (0.1 + (a % 3) * 0.15);
+    ctx.fillRect(cx + Math.cos(ang) * rad, cy - ballR * 0.12 + Math.sin(ang) * rad * 0.6, 2.5, 2.5);
+  }
+
+  ctx.restore();
+
+  // Dancing bonito flakes (katsuobushi) waving gently in steam!
+  ctx.save();
+  ctx.strokeStyle = COLORS['bonito-flake'];
+  ctx.lineWidth = 2.2;
+  ctx.lineCap = 'round';
+  for (let b = 0; b < 4; b++) {
+    const bx = cx + (b - 1.5) * ballR * 0.24;
+    const by = cy - ballR * 0.22 + (b % 2) * 5;
+    const wave = Math.sin(game.bonitoPhase + b + index) * 3.5;
+    ctx.beginPath();
+    ctx.moveTo(bx - 5, by + wave * 0.3);
+    ctx.quadraticCurveTo(bx, by - 7 + wave, bx + 6, by - 2 - wave * 0.4);
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function renderCanvas() {
+  const canvas = document.getElementById('takoyaki-canvas');
+  if (!canvas || !game) return;
+  const rect = canvas.getBoundingClientRect();
+  if (rect.width === 0 || rect.height === 0) return;
+
+  const dpr = Math.min(window.devicePixelRatio || 1, 2);
+  const targetW = Math.round(rect.width * dpr);
+  const targetH = Math.round(rect.height * dpr);
+  if (canvas.width !== targetW || canvas.height !== targetH) {
+    canvas.width = targetW;
+    canvas.height = targetH;
+  }
+
+  const ctx = canvas.getContext('2d');
+  ctx.save();
+  ctx.scale(dpr, dpr);
+  const w = rect.width;
+  const h = rect.height;
+
+  // Background paper desk
+  ctx.fillStyle = COLORS['surface-container-low'];
+  ctx.fillRect(0, 0, w, h);
+
+  const layout = getGridLayout(w, h);
+
+  if (game.phase === 'result') {
+    renderBoatResultCanvas(ctx, w, h, layout);
+    ctx.restore();
+    return;
+  }
+
+  // --- Gas Flame Glow Under Plate ---
+  if (game.heatLevel > 0) {
+    const flameColors = [COLORS['background'], COLORS['flame-low'], COLORS['flame-med'], COLORS['flame-high']];
+    const flameAlpha = [0, 0.18, 0.28, 0.42][game.heatLevel];
+    ctx.save();
+    ctx.globalAlpha = flameAlpha;
+    ctx.fillStyle = flameColors[game.heatLevel];
+    ctx.beginPath();
+    ctx.roundRect(layout.px - 10, layout.py + 8, layout.plateW + 20, layout.plateH + 10, 18);
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Cast-Iron Takoyaki Plate ---
+  ctx.save();
+  // Side ears (cast iron handles)
+  ctx.fillStyle = COLORS['iron-plate-edge'];
+  ctx.beginPath();
+  ctx.roundRect(layout.px - 18, layout.py + layout.plateH * 0.34, 22, layout.plateH * 0.32, 6);
+  ctx.roundRect(layout.px + layout.plateW - 4, layout.py + layout.plateH * 0.34, 22, layout.plateH * 0.32, 6);
+  ctx.fill();
+
+  // Main iron body
+  ctx.fillStyle = COLORS['iron-plate'];
+  ctx.strokeStyle = COLORS['iron-plate-edge'];
+  ctx.lineWidth = 3;
+  ctx.beginPath();
+  ctx.roundRect(layout.px, layout.py, layout.plateW, layout.plateH, 12);
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner iron lip
+  ctx.strokeStyle = COLORS['iron-rim-highlight'];
+  ctx.lineWidth = 1.5;
+  ctx.beginPath();
+  ctx.roundRect(layout.px + 6, layout.py + 6, layout.plateW - 12, layout.plateH - 12, 8);
+  ctx.stroke();
+  ctx.restore();
+
+  // --- Render 6 Cavities & Takoyaki ---
+  for (let i = 0; i < 6; i++) {
+    const pos = layout.holes[i];
+    const hole = game.holes[i];
+
+    // Cavity shadow
+    ctx.save();
+    ctx.beginPath();
+    ctx.arc(pos.x, pos.y, pos.r, 0, Math.PI * 2);
+    const cavGrad = ctx.createRadialGradient(pos.x, pos.y + 4, pos.r * 0.15, pos.x, pos.y, pos.r);
+    cavGrad.addColorStop(0, COLORS['iron-cavity']);
+    cavGrad.addColorStop(0.85, COLORS['iron-plate-edge']);
+    cavGrad.addColorStop(1, COLORS['iron-rim-highlight']);
+    ctx.fillStyle = cavGrad;
+    ctx.fill();
+
+    // Oil sheen highlight on empty rim
+    ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+    ctx.lineWidth = 1.5;
+    ctx.stroke();
+    ctx.restore();
+
+    // Step target dashed ring when action needed
+    const needsAction =
+      (game.step === 1 && hole.batter1 < 0.5) ||
+      (game.step === 2 && !hole.octopus) ||
+      (game.step === 3 && hole.batter2 < 0.5);
+
+    if (needsAction) {
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.strokeStyle = hoverHole === i ? COLORS['crust-pale'] : 'rgba(244, 241, 234, 0.35)';
+      ctx.lineWidth = hoverHole === i ? 2.5 : 1.5;
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, pos.r * 0.88, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Draw Batter / Octopus / Takoyaki Ball
+    drawTakoyakiBall(ctx, pos.x, pos.y, pos.r, hole, i, false);
+
+    // Optional Beginner Guide Ring (in Step 4)
+    if (showGuideRing && game.step === 4 && hole.batter1 > 0) {
+      const st = getPatchStats(hole);
+      ctx.save();
+      ctx.lineWidth = 3;
+      if (st.max > 1.38) ctx.strokeStyle = COLORS['error'];
+      else if (st.avg >= 0.78 && st.avg <= 1.18 && st.stdDev < 0.25) ctx.strokeStyle = COLORS['positive'];
+      else ctx.strokeStyle = COLORS['crust-pale'];
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, pos.r * 1.04, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    // Subtle hole number label in corner of cavity
+    ctx.save();
+    ctx.font = '500 11px Geist Mono, monospace';
+    ctx.fillStyle = 'rgba(244, 241, 234, 0.55)';
+    ctx.fillText(String(i + 1), pos.x - pos.r + 2, pos.y - pos.r + 10);
+    ctx.restore();
+  }
+
+  // --- Steam & Smoke Particles ---
+  for (let i = 0; i < game.particles.length; i++) {
+    const pt = game.particles[i];
+    const pos = layout.holes[pt.hole];
+    const alpha = Math.max(0, pt.life / pt.maxLife);
+    ctx.save();
+    ctx.globalAlpha = pt.type === 'smoke' ? alpha * 0.48 : alpha * 0.32;
+    ctx.fillStyle = pt.type === 'smoke' ? COLORS['crust-char'] : COLORS['steam-color'];
+    ctx.beginPath();
+    ctx.arc(
+      pos.x + pt.ox * pos.r,
+      pos.y + pt.oy * pos.r - (1 - alpha) * 26,
+      pt.size * (1 + (1 - alpha) * 0.8),
+      0,
+      Math.PI * 2
+    );
+    ctx.fill();
+    ctx.restore();
+  }
+
+  // --- Active Tool Cursor Indicator (on hover) ---
+  if (hoverHole >= 0 && pointerState.x > 0) {
+    drawToolCursor(ctx, pointerState.x, pointerState.y);
+  }
+
+  ctx.restore();
+}
+
+function drawToolCursor(ctx, x, y) {
+  ctx.save();
+  ctx.translate(x, y);
+  if (game.step === 1 || game.step === 3) {
+    // Pouring spout icon near pointer
+    ctx.fillStyle = COLORS['batter-raw'];
+    ctx.strokeStyle = COLORS['on-surface'];
+    ctx.lineWidth = 1.6;
+    ctx.beginPath();
+    ctx.moveTo(8, -16);
+    ctx.lineTo(24, -24);
+    ctx.lineTo(28, -10);
+    ctx.lineTo(12, -8);
+    ctx.closePath();
+    ctx.fill();
+    ctx.stroke();
+  } else if (game.step === 4) {
+    // Bamboo pick pointing toward ball
+    ctx.strokeStyle = COLORS['boat-wood-dark'];
+    ctx.lineWidth = 3;
+    ctx.lineCap = 'round';
+    ctx.beginPath();
+    ctx.moveTo(2, -2);
+    ctx.lineTo(26, -28);
+    ctx.stroke();
+    ctx.strokeStyle = COLORS['on-surface'];
+    ctx.lineWidth = 1;
+    ctx.stroke();
+  }
+  ctx.restore();
+}
+
+function renderBoatResultCanvas(ctx, w, h, layout) {
+  // Draw wooden funezara (takoyaki boat tray)
+  const bx = layout.px - 6;
+  const by = layout.py + 4;
+  const bw = layout.plateW + 12;
+  const bh = layout.plateH - 8;
+
+  ctx.save();
+  // Boat outer flared edge
+  ctx.fillStyle = COLORS['boat-wood-dark'];
+  ctx.strokeStyle = COLORS['outline'];
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  ctx.moveTo(bx + 26, by);
+  ctx.lineTo(bx + bw - 26, by);
+  ctx.lineTo(bx + bw, by + bh * 0.5);
+  ctx.lineTo(bx + bw - 26, by + bh);
+  ctx.lineTo(bx + 26, by + bh);
+  ctx.lineTo(bx, by + bh * 0.5);
+  ctx.closePath();
+  ctx.fill();
+  ctx.stroke();
+
+  // Inner wooden bed
+  ctx.fillStyle = COLORS['boat-wood'];
+  ctx.beginPath();
+  ctx.roundRect(bx + 28, by + 16, bw - 56, bh - 32, 10);
+  ctx.fill();
+  ctx.strokeStyle = 'rgba(28, 27, 24, 0.25)';
+  ctx.lineWidth = 1;
+  ctx.stroke();
+  ctx.restore();
+
+  // Draw the 6 finished takoyaki on the boat
+  for (let i = 0; i < 6; i++) {
+    const pos = layout.holes[i];
+    const hole = game.holes[i];
+
+    if (hole.batter1 > 0 || hole.batter2 > 0) {
+      // Soft plate shadow
+      ctx.save();
+      ctx.fillStyle = 'rgba(28, 27, 24, 0.22)';
+      ctx.beginPath();
+      ctx.ellipse(pos.x + 2, pos.y + 6, pos.r * 0.88, pos.r * 0.72, 0, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.restore();
+
+      drawTakoyakiBall(ctx, pos.x, pos.y, pos.r, hole, i, true);
+    } else {
+      ctx.save();
+      ctx.font = '500 12px Noto Sans TC, sans-serif';
+      ctx.fillStyle = COLORS['on-surface-variant'];
+      ctx.textAlign = 'center';
+      ctx.fillText('空位', pos.x, pos.y + 4);
+      ctx.restore();
+    }
+
+    // Highlight selected ball for inspection
+    if (game.selectedResultHole === i) {
+      ctx.save();
+      ctx.strokeStyle = COLORS['tertiary'];
+      ctx.lineWidth = 2.5;
+      ctx.setLineDash([5, 3]);
+      ctx.beginPath();
+      ctx.arc(pos.x, pos.y, pos.r * 1.04, 0, Math.PI * 2);
+      ctx.stroke();
+      ctx.restore();
+    }
+  }
+}
+
+// --- Canvas Pointer Interaction (Click + Swipe-to-Flip) ---
+function findHoleAt(x, y) {
+  const canvas = document.getElementById('takoyaki-canvas');
+  if (!canvas) return -1;
+  const rect = canvas.getBoundingClientRect();
+  const layout = getGridLayout(rect.width, rect.height);
+  for (let i = 0; i < layout.holes.length; i++) {
+    const p = layout.holes[i];
+    if (Math.hypot(x - p.x, y - p.y) <= p.r * 1.15) {
+      return i;
+    }
+  }
+  return -1;
+}
+
+function setupCanvasInput() {
+  const canvas = document.getElementById('takoyaki-canvas');
+  if (!canvas) return;
+
+  function getRelPos(e) {
+    const rect = canvas.getBoundingClientRect();
+    return {
+      x: e.clientX - rect.left,
+      y: e.clientY - rect.top
+    };
+  }
+
+  canvas.addEventListener('pointerdown', function (e) {
+    const pos = getRelPos(e);
+    const idx = findHoleAt(pos.x, pos.y);
+    pointerState.down = true;
+    pointerState.x = pos.x;
+    pointerState.y = pos.y;
+    pointerState.startX = pos.x;
+    pointerState.startY = pos.y;
+    pointerState.lastX = pos.x;
+    pointerState.lastY = pos.y;
+    pointerState.activeHole = idx;
+    pointerState.dragDist = 0;
+    pointerState.flippedInDrag = false;
+    hoverHole = idx;
+
+    if (game && game.phase === 'result' && idx >= 0) {
+      selectResultHole(idx);
+      updateHoleKeypad();
+      return;
+    }
+
+    // Immediate pour/drop on pointerdown in steps 1-3 for snappy feel
+    if (game && game.phase === 'playing' && game.step <= 3 && idx >= 0) {
+      performHoleAction(idx);
+      pointerState.flippedInDrag = true;
+    }
+  });
+
+  canvas.addEventListener('pointermove', function (e) {
+    const pos = getRelPos(e);
+    pointerState.x = pos.x;
+    pointerState.y = pos.y;
+    const idx = findHoleAt(pos.x, pos.y);
+    hoverHole = idx;
+
+    if (!pointerState.down || !game || game.phase !== 'playing') return;
+
+    const dx = pos.x - pointerState.lastX;
+    const dy = pos.y - pointerState.lastY;
+    pointerState.dragDist += Math.hypot(dx, dy);
+
+    // Allow swiping across holes in Step 1-3 to fill quickly, or swiping a ball in Step 4 to flip in direction
+    if (game.step <= 3 && idx >= 0 && idx !== pointerState.activeHole) {
+      pointerState.activeHole = idx;
+      performHoleAction(idx);
+    } else if (game.step === 4) {
+      if (pointerState.activeHole >= 0 && !pointerState.flippedInDrag && pointerState.dragDist > 12) {
+        performHoleAction(pointerState.activeHole, pos.x - pointerState.startX, pos.y - pointerState.startY);
+        pointerState.flippedInDrag = true;
+      } else if (idx >= 0 && idx !== pointerState.activeHole && pointerState.dragDist > 16) {
+        // Swiping smoothly across multiple balls in one pick gesture!
+        pointerState.activeHole = idx;
+        performHoleAction(idx, dx, dy);
+        pointerState.flippedInDrag = true;
+      }
+    }
+
+    pointerState.lastX = pos.x;
+    pointerState.lastY = pos.y;
+  });
+
+  function finishPointer() {
+    if (pointerState.down && game && game.phase === 'playing' && game.step === 4) {
+      if (pointerState.activeHole >= 0 && !pointerState.flippedInDrag) {
+        performHoleAction(pointerState.activeHole);
+      }
+    }
+    pointerState.down = false;
+    pointerState.activeHole = -1;
+    pointerState.flippedInDrag = false;
+  }
+
+  canvas.addEventListener('pointerup', finishPointer);
+  canvas.addEventListener('pointercancel', finishPointer);
+  canvas.addEventListener('pointerleave', function () {
+    hoverHole = -1;
+    finishPointer();
+  });
+}
+
+// --- Keyboard Controls ---
+function setupKeyboard() {
+  document.addEventListener('keydown', function (e) {
+    if (!game) return;
+    if (e.target && (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA')) return;
+
+    if (e.key >= '1' && e.key <= '6') {
+      const idx = Number(e.key) - 1;
+      triggerHoleButton(idx);
+    } else if (e.key === 'ArrowUp' || e.key === 'ArrowRight') {
+      if (game.phase === 'playing') {
+        e.preventDefault();
+        setHeat(game.heatLevel + 1);
+      }
+    } else if (e.key === 'ArrowDown' || e.key === 'ArrowLeft') {
+      if (game.phase === 'playing') {
+        e.preventDefault();
+        setHeat(game.heatLevel - 1);
+      }
+    } else if (e.key === 'Enter') {
+      e.preventDefault();
+      if (game.phase === 'playing' && game.step === 4) {
+        serveTakoyaki(false);
+      } else if (game.phase === 'result') {
+        resetGame();
+      }
+    }
+  });
+}
+
+// --- State Persistence (notebookAppApi) ---
+async function loadArchiveState() {
+  const api = window.notebookAppApi;
+  if (api && typeof api.getAppState === 'function') {
+    try {
+      const saved = await api.getAppState();
+      if (saved && typeof saved === 'object') {
+        archiveState.bestScore = typeof saved.bestScore === 'number' ? saved.bestScore : null;
+        archiveState.totalCooked = typeof saved.totalCooked === 'number' ? saved.totalCooked : 0;
+        archiveState.unlockedTitles = Array.isArray(saved.unlockedTitles) ? saved.unlockedTitles : [];
+        archiveState.history = Array.isArray(saved.history) ? saved.history : [];
+      }
+    } catch (err) {
+      // Safe fallback if host rejects
+    }
+  }
+  renderArchiveUI();
+}
+
+async function persistArchiveState() {
+  const api = window.notebookAppApi;
+  if (api && typeof api.setAppState === 'function') {
+    try {
+      await api.setAppState(archiveState);
+    } catch (err) {
+      // Safe fallback
+    }
+  }
+}
+
+function saveAttemptToArchive(res) {
+  archiveState.totalCooked++;
+  if (archiveState.bestScore === null || res.score > archiveState.bestScore) {
+    archiveState.bestScore = res.score;
+  }
+  if (archiveState.unlockedTitles.indexOf(res.title) === -1) {
+    archiveState.unlockedTitles.push(res.title);
+  }
+  archiveState.history.unshift({
+    round: archiveState.totalCooked,
+    title: res.title,
+    score: res.score,
+    elapsed: Number(res.elapsed.toFixed(1))
+  });
+  if (archiveState.history.length > 10) {
+    archiveState.history = archiveState.history.slice(0, 10);
+  }
+  renderArchiveUI();
+  persistArchiveState();
+}
+
+function clearHistory(btn) {
+  if (btn.dataset.armed !== 'true') {
+    btn.dataset.armed = 'true';
+    btn.textContent = `再點一次確認清除`;
+    setTimeout(function () {
+      if (btn && btn.dataset.armed === 'true') {
+        btn.dataset.armed = 'false';
+        btn.textContent = `清除紀錄`;
+      }
+    }, 3500);
+    return;
+  }
+  btn.dataset.armed = 'false';
+  btn.textContent = `清除紀錄`;
+  archiveState = {
+    bestScore: null,
+    totalCooked: 0,
+    unlockedTitles: [],
+    history: []
+  };
+  renderArchiveUI();
+  persistArchiveState();
+}
+
+function renderArchiveUI() {
+  const bestEl = document.getElementById('stat-best');
+  const countEl = document.getElementById('stat-count');
+  const titlesEl = document.getElementById('stat-titles');
+  const emptyEl = document.getElementById('history-empty');
+  const tableEl = document.getElementById('history-table');
+  const tbodyEl = document.getElementById('history-tbody');
+  const clearBtn = document.getElementById('btn-clear-history');
+  const titlesListEl = document.getElementById('unlocked-titles-list');
+
+  if (bestEl) bestEl.textContent = archiveState.bestScore !== null ? `${archiveState.bestScore.toFixed(1)} 分` : `—`;
+  if (countEl) countEl.textContent = `${archiveState.totalCooked} 盤`;
+  if (titlesEl) titlesEl.textContent = `${Math.min(10, archiveState.unlockedTitles.length)} / 10`;
+
+  if (archiveState.history.length === 0) {
+    if (emptyEl) emptyEl.style.display = 'block';
+    if (tableEl) tableEl.style.display = 'none';
+    if (clearBtn) clearBtn.style.display = 'none';
+    if (titlesListEl) titlesListEl.textContent = ``;
+    return;
+  }
+
+  if (emptyEl) emptyEl.style.display = 'none';
+  if (tableEl) tableEl.style.display = 'table';
+  if (clearBtn) clearBtn.style.display = 'inline-flex';
+  if (titlesListEl) {
+    titlesListEl.textContent = `已解鎖稱號：${archiveState.unlockedTitles.join('、')}`;
+  }
+
+  if (tbodyEl) {
+    tbodyEl.innerHTML = '';
+    for (let i = 0; i < archiveState.history.length; i++) {
+      const item = archiveState.history[i];
+      const tr = document.createElement('tr');
+      tr.innerHTML = `
+        <td>#${item.round}</td>
+        <td>${item.title}</td>
+        <td>${Number(item.score).toFixed(1)} 分</td>
+        <td>${Number(item.elapsed).toFixed(1)}s</td>
+      `;
+      tbodyEl.appendChild(tr);
+    }
+  }
+}
+
+// --- Animation Loop ---
+function tick(ts) {
+  if (!lastFrameTs) lastFrameTs = ts;
+  const dt = Math.min(0.05, (ts - lastFrameTs) / 1000);
+  lastFrameTs = ts;
+
+  stepPhysics(dt);
+  renderCanvas();
+
+  animFrameId = requestAnimationFrame(tick);
+}
+
+// --- Boot ---
+async function initApp() {
+  loadThemeTokens();
+  resetGame();
+  setupCanvasInput();
+  setupKeyboard();
+  await loadArchiveState();
+
+  cancelAnimationFrame(animFrameId);
+  lastFrameTs = 0;
+  animFrameId = requestAnimationFrame(tick);
+
+  if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+    window.notebookAppApi.notifyAppReady();
+  }
+}
+
+document.addEventListener('DOMContentLoaded', initApp);
+</script>
+</body>
+</html>
